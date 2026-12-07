@@ -292,6 +292,100 @@
   .homepage .ht-neighbourhood-featured { flex: 0 0 82%; min-height: 280px; scroll-snap-align: start; }
 }
 
+/* Inventory-aware homepage catalogue. The tabs are the single source of property discovery. */
+.homepage #properties[hidden] { display: none !important; }
+.homepage #featured-properties.ht-signature-discovery { padding-block: 68px 72px; }
+.homepage #homepage-featured-grid.featured-photo-grid {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  align-items: stretch;
+}
+.homepage #homepage-featured-grid > .hp-card {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+.homepage #homepage-featured-grid > .hp-card .hp-card-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.homepage #homepage-featured-grid > .hp-card .card-actions { margin-top: auto; }
+.homepage #homepage-featured-grid[data-grid-layout="pair"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.homepage #homepage-featured-grid[data-grid-layout="single"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.homepage #homepage-featured-grid[data-grid-layout="single"] > .hp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr);
+}
+.homepage #homepage-featured-grid[data-grid-layout="single"] > .hp-card .hp-card-media {
+  height: 100%;
+  min-height: 350px;
+  aspect-ratio: auto;
+}
+.homepage #homepage-featured-grid[data-grid-layout="empty"] { grid-template-columns: minmax(0, 1fr); }
+.homepage #homepage-featured-grid .featured-gallery-state { grid-column: 1 / -1; }
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .homepage #homepage-featured-grid.featured-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:first-child {
+    grid-column: auto;
+    display: flex;
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:first-child .hp-card-media {
+    height: auto;
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:nth-child(odd):last-child .hp-card-media {
+    height: 100%;
+    min-height: 330px;
+    aspect-ratio: auto;
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="single"] > .hp-card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .homepage #featured-properties.ht-signature-discovery { padding-block: 46px 52px; }
+  .homepage #homepage-featured-grid.featured-photo-grid,
+  .homepage #homepage-featured-grid[data-grid-layout="pair"],
+  .homepage #homepage-featured-grid[data-grid-layout="single"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    overflow: visible;
+    padding: 0;
+  }
+  .homepage #homepage-featured-grid > .hp-card,
+  .homepage #homepage-featured-grid[data-grid-layout="single"] > .hp-card,
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:nth-child(odd):last-child {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    grid-column: auto;
+  }
+  .homepage #homepage-featured-grid > .hp-card .hp-card-media,
+  .homepage #homepage-featured-grid[data-grid-layout="single"] > .hp-card .hp-card-media,
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card:nth-child(odd):last-child .hp-card-media {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .homepage .hp-card,
   .homepage .ht-neighbourhood,
@@ -310,39 +404,6 @@
 .homepage .ht-hero-photo { margin: 0; }
 .homepage .ht-hero-photo img { filter: saturate(.92) contrast(1.04); }
 .homepage .search-card { border: 1px solid rgba(7,31,43,.06); }
-
-.homepage #homepage-collection-grid.property-grid,
-.homepage #homepage-rental-grid.property-grid {
-  align-items: stretch;
-}
-.homepage #homepage-collection-grid[data-card-count="2"],
-.homepage #homepage-rental-grid[data-card-count="2"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 880px;
-  margin-inline: auto;
-}
-.homepage #homepage-collection-grid[data-card-count="1"],
-.homepage #homepage-rental-grid[data-card-count="1"] {
-  display: block;
-  max-width: 900px;
-  margin-inline: auto;
-}
-.homepage #homepage-collection-grid[data-card-count="1"] > .hp-card,
-.homepage #homepage-rental-grid[data-card-count="1"] > .hp-card {
-  display: grid;
-  grid-template-columns: minmax(360px, 1.15fr) minmax(320px, .85fr);
-}
-.homepage #homepage-collection-grid[data-card-count="1"] .hp-card-media,
-.homepage #homepage-rental-grid[data-card-count="1"] .hp-card-media {
-  height: 100%;
-  min-height: 360px;
-  aspect-ratio: auto;
-}
-.homepage #properties .hp-card { height: 100%; }
-.homepage #properties .hp-card-media { aspect-ratio: 4 / 3; }
-.homepage #properties .hp-card-body { min-height: 250px; }
-.homepage #properties .hp-card h3 { min-height: 2.8em; }
-.homepage #properties .card-actions { margin-top: auto; }
 
 .homepage .ht-category-mosaic-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -467,4 +528,31 @@
   .homepage .hilltop-footer-column summary,
   .homepage .hilltop-footer-contact-item a,
   .homepage .hilltop-footer-contact-item p { font-size: 14px; line-height: 1.5; }
+}
+
+/* Keep adaptive inventory rules last so legacy featured-card spans cannot re-enter. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .homepage #homepage-featured-grid[data-grid-layout="pair"] > .hp-card:first-child,
+  .homepage #homepage-featured-grid[data-grid-layout="pair"] > .hp-card:last-child {
+    display: flex;
+    grid-column: auto;
+  }
+  .homepage #homepage-featured-grid[data-grid-layout="pair"] > .hp-card .hp-card-media {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 760px) {
+  .homepage #homepage-featured-grid.featured-photo-grid,
+  .homepage #homepage-featured-grid[data-grid-layout="standard"],
+  .homepage #homepage-featured-grid[data-grid-layout="pair"],
+  .homepage #homepage-featured-grid[data-grid-layout="single"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .homepage #homepage-featured-grid > .hp-card {
+    grid-column: auto !important;
+    width: 100% !important;
+  }
 }

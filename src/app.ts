@@ -26,7 +26,7 @@ import { buildAccountSignInUrl, buildSignInUrl, buildSignUpUrl } from './auth-na
 import { AccountAccessError } from './account-access';
 import { SearchAlertAccessError } from './saved-searches';
 import { propertyCategoryHref } from './category-links';
-import { installFeaturedCarousel, removeFeaturedDuplicateCards } from './homepage';
+import { installFeaturedCarousel, removeFeaturedDuplicateCards, renderPropertyGrid } from './homepage';
 import { configuredProofItems } from './homepage-proof';
 import { siteConfig } from './site-config';
 import { createPropertyEnquiry, propertyEnquiryMessage } from './property-enquiry';
@@ -264,6 +264,8 @@ function homepageSectionState(grid: HTMLElement, message: string, actions = ''):
   grid.innerHTML = `<div class="catalogue-state"><h3>${safeText(message)}</h3>${actions}</div>`;
 }
 
+// Retained as a rollback path for legacy cached homepage markup; the consolidated catalogue does not invoke it.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function loadHomepageSections(): Promise<void> {
   if (!homepageSaleGrid || !homepageRentGrid) return;
   if (demoPreview) {
@@ -368,7 +370,6 @@ async function loadHomepageSections(): Promise<void> {
 
 async function loadCatalogue() {
   if (document.body.classList.contains('homepage')) {
-    await loadHomepageSections();
     return;
   }
   if (!grid || !pagination) return;
@@ -504,18 +505,13 @@ async function loadFeaturedGallery(view: HomepageDiscoveryView = homepageDiscove
   try {
     const featured = await homepageDiscoveryProperties(view);
     if (!featured.length) {
+      featuredGrid.dataset.cardCount = '0';
+      featuredGrid.dataset.gridLayout = 'empty';
       featuredGrid.innerHTML = '<div class="featured-gallery-state"><p>No published properties are available in this view yet.</p><a class="button button-dark" href="/contact.html">Tell Hilltop what you need</a></div>';
       if(browse)browse.hidden=false;
       return;
     }
-    featuredGrid.dataset.cardCount = String(featured.length);
-    featuredGrid.innerHTML = featured.map(property => renderPropertyCard(property, demoPreview, true, true)).join('');
-    if (homepageSaleGrid && homepageRentGrid) {
-      removeFeaturedDuplicateCards(featuredGrid, homepageSaleGrid);
-      removeFeaturedDuplicateCards(featuredGrid, homepageRentGrid);
-      homepageSaleGrid.dataset.cardCount = String(homepageSaleGrid.querySelectorAll('.hp-card').length);
-      homepageRentGrid.dataset.cardCount = String(homepageRentGrid.querySelectorAll('.hp-card').length);
-    }
+    renderPropertyGrid(featuredGrid, featured, property => renderPropertyCard(property, demoPreview, true, true));
     featured.forEach(property => properties.set(property.id, property));
     const controls = document.querySelector<HTMLElement>('#homepage-featured-carousel-controls');
     if (controls) installFeaturedCarousel(featuredGrid, controls);

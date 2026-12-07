@@ -20,6 +20,25 @@ export function uniqueHomepageIds(featuredIds: Iterable<string>, collectionIds: 
   return [...new Set(collectionIds)].filter(id => !featured.has(id));
 }
 
+export type PropertyGridLayout = 'empty' | 'single' | 'pair' | 'standard';
+
+export function propertyGridLayout(itemCount: number): PropertyGridLayout {
+  if (itemCount <= 0) return 'empty';
+  if (itemCount === 1) return 'single';
+  if (itemCount === 2) return 'pair';
+  return 'standard';
+}
+
+export function renderPropertyGrid<T>(
+  root: HTMLElement,
+  items: readonly T[],
+  renderItem: (item: T) => string,
+): void {
+  root.dataset.cardCount = String(items.length);
+  root.dataset.gridLayout = propertyGridLayout(items.length);
+  root.innerHTML = items.map(renderItem).join('');
+}
+
 export function installFeaturedCarousel(root: HTMLElement, controls: HTMLElement): void {
   const cards = Array.from(root.querySelectorAll<HTMLElement>('.hp-card'));
   controls.replaceChildren();
