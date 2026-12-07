@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { galleryIndex, galleryPositionLabel, propertySlugFromLocation, propertyStructuredData, propertyContactHref } from '../src/property-page';
+import { propertyGalleryLayout, propertyGalleryPreviewCount } from '../src/property-photo-gallery';
 
 describe('property page routing', () => {
   it('extracts a stable slug from a friendly URL', () => expect(propertySlugFromLocation('/property/foxdale-family-home', '')).toBe('foxdale-family-home'));
@@ -23,6 +24,18 @@ describe('property gallery navigation', () => {
 
   it('announces the current image position', () => {
     expect(galleryPositionLabel(1, 4)).toBe('Image 2 of 4');
+  });
+});
+
+describe('property gallery composition', () => {
+  it.each([[1, 'single'], [2, 'pair'], [3, 'accordion'], [12, 'accordion']] as const)('uses the %s-photo %s layout', (count, layout) => {
+    expect(propertyGalleryLayout(count)).toBe(layout);
+  });
+
+  it('caps the accordion preview without duplicating inventory', () => {
+    expect(propertyGalleryPreviewCount(0)).toBe(0);
+    expect(propertyGalleryPreviewCount(4)).toBe(4);
+    expect(propertyGalleryPreviewCount(12)).toBe(5);
   });
 });
 

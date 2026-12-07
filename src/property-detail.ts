@@ -14,15 +14,37 @@ import { validateOffer } from './ecosystem';
 import { recordRecentlyViewed } from './recently-viewed';
 import { refreshShortlistUi } from './shortlist';
 import { lastSearch } from './search-memory';
+import { installPropertyGalleryInteractions, propertyGalleryMarkup } from './property-photo-gallery';
 
 const content=document.querySelector<HTMLElement>('#property-page-content')!;
 const similarTarget=document.querySelector<HTMLElement>('#similar-properties')!;
 const lightbox=document.querySelector<HTMLDialogElement>('#gallery-lightbox')!;
 const lightboxImage=document.querySelector<HTMLImageElement>('#gallery-lightbox-image')!;
 const lightboxCaption=document.querySelector<HTMLElement>('#gallery-lightbox-caption')!;
+const lightboxCounter=document.createElement('span');
+lightboxCounter.className='gallery-lightbox-counter';
+lightboxCounter.setAttribute('aria-live','polite');
+const lightboxThumbnails=document.createElement('nav');
+lightboxThumbnails.className='gallery-lightbox-thumbnails';
+lightboxThumbnails.setAttribute('aria-label','Property photo thumbnails');
+const lightboxShell=document.createElement('div');
+lightboxShell.className='gallery-lightbox-shell';
+const lightboxHeader=document.createElement('header');
+const lightboxStage=document.createElement('div');
+lightboxStage.className='gallery-lightbox-stage';
+const lightboxTitle=lightbox.querySelector<HTMLElement>('#gallery-lightbox-title')!;
+const lightboxClose=lightbox.querySelector<HTMLButtonElement>('[data-gallery-close]')!;
+const lightboxPrevious=lightbox.querySelector<HTMLButtonElement>('[data-gallery-previous]')!;
+const lightboxNext=lightbox.querySelector<HTMLButtonElement>('[data-gallery-next]')!;
+const lightboxFigure=lightbox.querySelector<HTMLElement>('figure')!;
+lightboxHeader.append(lightboxTitle,lightboxCounter,lightboxClose);
+lightboxStage.append(lightboxPrevious,lightboxFigure,lightboxNext);
+lightboxShell.append(lightboxHeader,lightboxStage,lightboxThumbnails);
+lightbox.replaceChildren(lightboxShell);
 let galleryImages:Array<{path:string;alt:string;url?:string}>=[];
 const galleryRequests = new Map<number, Promise<string>>();
 let gallerySelection = 0;
+let disposeGalleryInteractions: (() => void) | null = null;
 
 function resolveGalleryImage(index:number):Promise<string> {
   const image=galleryImages[index];
@@ -89,6 +111,8 @@ function showGalleryImage(index:number){
   const image=galleryImages[activeImage];if(!image)return;
   const selection=++gallerySelection;
   const position=galleryPositionLabel(activeImage,galleryImages.length);
+  lightboxCounter.textContent=`${activeImage+1} / ${galleryImages.length}`;
+  lightboxThumbnails.querySelectorAll<HTMLButtonElement>('[data-gallery-thumbnail]').forEach((button,thumbnailIndex)=>button.setAttribute('aria-current',thumbnailIndex===activeImage?'true':'false'));
   lightboxImage.hidden=true;
   lightboxImage.removeAttribute('src');
   lightboxCaption.textContent=`${position} — Loading photograph…`;
@@ -101,7 +125,16 @@ function showGalleryImage(index:number){
     lightboxImage.src=url;
   });
 }
-function openGallery(index:number,trigger:HTMLElement){galleryTrigger=trigger;showGalleryImage(index);lightbox.showModal();document.querySelector<HTMLButtonElement>('[data-gallery-close]')?.focus();}
+function hydrateLightboxThumbnails(){
+  if(lightboxThumbnails.childElementCount===galleryImages.length)return;
+  lightboxThumbnails.innerHTML=galleryImages.map((image,index)=>`<button type="button" data-gallery-thumbnail="${index}" aria-label="Show photograph ${index+1} of ${galleryImages.length}: ${safeText(image.alt)}"><span aria-hidden="true">${index+1}</span></button>`).join('');
+  galleryImages.forEach((image,index)=>void resolveGalleryImage(index).then(url=>{
+    const button=lightboxThumbnails.querySelector<HTMLButtonElement>(`[data-gallery-thumbnail="${index}"]`);
+    if(!button||!url)return;
+    const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.decoding='async';button.replaceChildren(img);
+  }));
+}
+function openGallery(index:number,trigger:HTMLElement){galleryTrigger=trigger;hydrateLightboxThumbnails();showGalleryImage(index);lightboxPrevious.disabled=galleryImages.length<2;lightboxNext.disabled=galleryImages.length<2;lightbox.showModal();lightboxClose.focus();}
 function closeGallery(){lightbox.close();galleryTrigger?.focus();}
 
 const seoOrigin = 'https://www.hilltopproperties.co.zm';
@@ -143,10 +176,20 @@ function updateMetadata(property: Property, images: string[], preview: boolean) 
 
 async function render(property:Property,preview=false){activeProperty = property;if(!preview)recordRecentlyViewed(property.slug,property.title);const search=lastSearch();const back=document.querySelector<HTMLAnchorElement>('#property-main nav[aria-label="Breadcrumb"] a[href="/properties.html"]');if(back&&search){back.href=`/properties.html?${search}#properties`;back.textContent='Back to search';}const requestedImages=[...property.images].sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.position-b.position);
  galleryRequests.clear();
+ lightboxThumbnails.replaceChildren();
  galleryImages=requestedImages.map(image=>({path:image.storage_path,alt:image.alt_text||property.title}));
  updateMetadata(property,requestedImages.map(image=>image.storage_path),preview);document.querySelector('#property-breadcrumb')!.textContent=property.title;const whatsapp=!preview&&config?.VITE_WHATSAPP_NUMBER?`https://wa.me/${config.VITE_WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hello Hilltop, I am interested in ${property.title} (${property.reference}). ${location.href}`)}`:'';const amenities=property.amenities.map((item)=>item.amenity?.name).filter(Boolean);const lat=property.latitude===null?null:Number(property.latitude.toFixed(3)),lng=property.longitude===null?null:Number(property.longitude.toFixed(3));const map=lat!==null&&lng!==null?`<details class="map-disclosure"><summary>Show approximate map</summary><iframe class="property-map" title="Approximate property location" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${lng-.01}%2C${lat-.01}%2C${lng+.01}%2C${lat+.01}&amp;layer=mapnik&amp;marker=${lat}%2C${lng}"></iframe></details><small>Approximate location shown for privacy. <a href="https://www.openstreetmap.org/?mlat=${lat}&amp;mlon=${lng}#map=14/${lat}/${lng}" target="_blank" rel="noopener">Open map in a new tab →</a></small>`:'<p>Map location is not available for this property. <a href="/contact.html">Ask Hilltop about the location →</a></p>';
 const contactHref = preview?'/contact.html':propertyContactHref(property.agent?.phone, document.querySelector<HTMLAnchorElement>('.hilltop-phone')?.getAttribute('href'));const description=property.description?.trim()||property.summary?.trim();const priceMarkup=property.price===null?'<button type="button" class="detail-price hp-detail-price price-request-action" data-action="request-price">Request price</button>':`<p class="detail-price hp-detail-price">${renderPropertyPriceMarkup(property,'hp-detail-price-value')}</p>`;
 content.innerHTML=`<article>${import.meta.env.DEV&&property.reference.startsWith('DEMO-')?'<p class="demo-notice" role="note"><b>Development preview</b> — synthetic listing and demonstration imagery; not public inventory.</p>':''}<div class="property-gallery">${galleryImages.length?galleryImages.slice(0,4).map((image,index)=>`<button type="button" data-gallery-index="${index}" disabled><div class="gallery-slot-status" aria-hidden="true">Loading photograph…</div>${index===0?`<span>View gallery · ${galleryImages.length} image${galleryImages.length===1?'':'s'}</span>`:''}<span class="sr-only">Open image ${index+1} of ${galleryImages.length}: ${safeText(image.alt)}</span></button>`).join(''):'<div class="property-placeholder property-image no-image">${propertyImageFallbackMarkup(property.property_type?.name,property.property_type?.slug)}</div>'}</div><div class="property-information hp-detail-layout"><div class="property-overview hp-detail-main"><p class="eyebrow">${safeText(property.reference)} · ${safeText(property.listing_type)}</p><p class="detail-dates">${property.published_at ? `Listed on ${safeText(formatPropertyDate(property.published_at))}` : ''}${property.published_at && property.updated_at ? ' · ' : ''}${property.updated_at ? `Record updated ${safeText(formatPropertyDate(property.updated_at))}` : ''}</p><h1>${safeText(presentationTitle(property))}</h1>${priceMarkup}<div class="hp-detail-utilities"><button type="button" class="button hp-detail-save" data-save="${safeText(property.id)}" data-save-slug="${safeText(property.slug)}" data-save-title="${safeText(presentationTitle(property))}" aria-pressed="false" aria-label="Save ${safeText(presentationTitle(property))} to saved properties">♡</button><button type="button" class="button" data-action="share">Share property</button></div><dl class="detail-meta hp-detail-specs"><div><dt>Location</dt><dd>${safeText(property.location?.name || 'On enquiry')}</dd></div><div><dt>Type</dt><dd>${safeText(property.property_type?.name || 'Property')}</dd></div>${propertyFacts(property).filter(fact => fact.label !== 'Type' && fact.value !== 'Not provided').map(fact => `<div><dt>${safeText(fact.label)}</dt><dd>${safeText(fact.value)}</dd></div>`).join('')}</dl>${description?`<h2>About this property</h2><p class="property-description">${safeText(description)}</p>`:''}${amenities.length?`<h2>Amenities</h2><ul class="amenity-list">${amenities.map((name)=>`<li>${safeText(name)}</li>`).join('')}</ul>`:''}</div><aside class="enquiry-sidebar hp-detail-side"><p class="eyebrow">Your property enquiry</p><h2>${property.agent?.name ? safeText(property.agent.name) : 'Speak to Hilltop'}</h2><p>Ask about availability, property details or arrange a viewing.</p><div class="detail-actions"><button class="button button-yellow" data-action="viewing">Request viewing</button><button class="button button-dark" data-action="enquiry">Enquire</button><a class="button hp-detail-call" href="${safeText(contactHref)}">${contactHref.startsWith('tel:') ? 'Call our team' : 'Contact Hilltop'}</a>${whatsapp?`<a class="button button-dark" href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div><div id="property-action"></div></aside></div><section class="property-location-section"><h2>Location</h2>${map}</section>${property.agent?`<section class="agent-panel"><p class="eyebrow">Property advisor</p><h2>Your agent</h2><p><b>${safeText(property.agent.name)}</b><br/>${safeText(property.agent.phone||'')} ${property.agent.email?`· <a href="mailto:${safeText(property.agent.email)}">Email agent</a>`:''}</p></section>`:''}<div class="mobile-enquiry-bar" aria-label="Property contact actions"><a href="${safeText(contactHref)}">${contactHref.startsWith('tel:')?'Call':'Contact'}</a>${whatsapp?`<a class="hp-detail-mobile-whatsapp" href="${safeText(whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>`:'<button type="button" class="hp-detail-mobile-enquire" data-action="enquiry" aria-label="Enquire about this property">Enquire</button>'}<button type="button" class="hp-detail-mobile-viewing" data-action="viewing" aria-label="Request viewing for this property">Request viewing</button></div></article>`;
+const legacyGallery=content.querySelector<HTMLElement>('.property-gallery');
+if(galleryImages.length&&legacyGallery){
+  legacyGallery.outerHTML=propertyGalleryMarkup(galleryImages);
+  const gallery=content.querySelector<HTMLElement>('.property-gallery')!;
+  const article=gallery.closest('article');
+  if(article)article.prepend(gallery);
+  disposeGalleryInteractions?.();
+  disposeGalleryInteractions=installPropertyGalleryInteractions(gallery,openGallery);
+}
 refreshShortlistUi(content);
 const propertyPlaceholder = content.querySelector<HTMLElement>('.property-gallery .property-placeholder');
 if (propertyPlaceholder) {
@@ -154,7 +197,7 @@ if (propertyPlaceholder) {
 }
 content.addEventListener('click',(event)=>handleAction(event,property));
 const primary=hydrateGalleryPreview(0);
-for(let index=1;index<Math.min(galleryImages.length,4);index++)void hydrateGalleryPreview(index);
+for(let index=1;index<Math.min(galleryImages.length,5);index++)void hydrateGalleryPreview(index);
 installMobileActionOffset();
 if (!preview) { track('property_viewed'); void recordPropertyView(property.id).catch(()=>undefined); }
 await primary;
@@ -177,10 +220,12 @@ function formShell(property:Property,type:'enquiry'|'viewing',requestPrice=false
 
 async function handleAction(event:Event,property:Property){const action=(event.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;if(action==='enquiry')formShell(property,'enquiry');if(action==='request-price')formShell(property,'enquiry',true);if(action==='viewing')formShell(property,'viewing');if(action==='offer'){const target=document.querySelector<HTMLElement>('#property-action')!;target.innerHTML=`<form id="property-offer"><label>Offer amount (${safeText(property.currency)})<input name="amount" type="number" min="1" step="0.01" required/></label><label>Conditions<textarea name="conditions" maxlength="4000"></textarea></label><label>Offer expiry<input name="expires_at" type="date"/></label><button class="button button-yellow">Submit offer</button><p role="status"></p></form>`;}if(action==='share'){try{if(navigator.share)await navigator.share({title:property.title,url:location.href});else{await navigator.clipboard.writeText(location.href);document.querySelector<HTMLElement>('.toast')!.textContent='Property link copied.';document.querySelector<HTMLElement>('.toast')!.classList.add('visible');}}catch{document.querySelector<HTMLElement>('.toast')!.textContent='You can copy the property address from your browser.';document.querySelector<HTMLElement>('.toast')!.classList.add('visible');}}}
 
-content.addEventListener('click',(event)=>{const trigger=(event.target as HTMLElement).closest<HTMLElement>('[data-gallery-index]');if(trigger)openGallery(Number(trigger.dataset.galleryIndex),trigger);});
-lightbox.addEventListener('click',(event)=>{const target=event.target as HTMLElement;if(target.closest('[data-gallery-close]'))closeGallery();if(target.closest('[data-gallery-previous]'))showGalleryImage(galleryIndex(activeImage,-1,galleryImages.length));if(target.closest('[data-gallery-next]'))showGalleryImage(galleryIndex(activeImage,1,galleryImages.length));if(event.target===lightbox)closeGallery();});
+lightbox.addEventListener('click',(event)=>{const target=event.target as HTMLElement;const thumbnail=target.closest<HTMLElement>('[data-gallery-thumbnail]');if(target.closest('[data-gallery-close]'))closeGallery();if(target.closest('[data-gallery-previous]'))showGalleryImage(galleryIndex(activeImage,-1,galleryImages.length));if(target.closest('[data-gallery-next]'))showGalleryImage(galleryIndex(activeImage,1,galleryImages.length));if(thumbnail)showGalleryImage(Number(thumbnail.dataset.galleryThumbnail));if(event.target===lightbox)closeGallery();});
 lightbox.addEventListener('close', () => galleryTrigger?.focus());
 lightbox.addEventListener('keydown',(event)=>{if(event.key==='ArrowLeft'){event.preventDefault();showGalleryImage(galleryIndex(activeImage,-1,galleryImages.length));}if(event.key==='ArrowRight'){event.preventDefault();showGalleryImage(galleryIndex(activeImage,1,galleryImages.length));}});
+let galleryTouchStart=0;
+lightbox.addEventListener('touchstart',event=>{galleryTouchStart=event.changedTouches[0]?.clientX??0;},{passive:true});
+lightbox.addEventListener('touchend',event=>{const distance=(event.changedTouches[0]?.clientX??galleryTouchStart)-galleryTouchStart;if(Math.abs(distance)>48)showGalleryImage(galleryIndex(activeImage,distance<0?1:-1,galleryImages.length));},{passive:true});
 
 document.addEventListener('submit',async(event)=>{
   const form=event.target as HTMLFormElement;
