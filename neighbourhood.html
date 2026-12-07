@@ -7,13 +7,17 @@
     <link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/public-pages.css" />
     <script type="module" src="/src/neighbourhood-guide.ts"></script><script type="module" src="/src/site-navigation.ts"></script>
   </head>
-  <body class="public-site">
+  <body class="public-site neighbourhood-page">
     <a class="skip-link" href="#main">Skip to content</a><!-- HILLTOP_SHARED_HEADER -->
-    <main id="main" class="container section">
-      <p class="eyebrow">Neighbourhood guide</p><h1 data-neighbourhood-title>Area guide</h1>
-      <p data-neighbourhood-copy>Property and rental ranges are pending publication from live inventory. Editorial details must be reviewed before publishing.</p>
-      <dl><dt>Property types</dt><dd>From current live inventory</dd><dt>Typical price and rent ranges</dt><dd>Pending live-data publication</dd><dt>Commute and amenities</dt><dd>Editorial review needed</dd><dt>Pros and considerations</dt><dd>Editorial review needed</dd></dl>
-      <a class="button button-yellow" data-neighbourhood-listings href="/properties.html">View live listings</a>
+    <main id="main">
+      <section class="neighbourhood-hero"><div class="container">
+        <p class="eyebrow">Neighbourhood guide</p><h1 data-neighbourhood-title>Area guide</h1>
+        <p data-neighbourhood-copy>Property and rental ranges are pending publication from live inventory. Editorial details must be reviewed before publishing.</p>
+      </div></section>
+      <section class="container neighbourhood-content">
+        <div><p class="eyebrow">Published with care</p><h2>Local context should be as considered as the property itself.</h2><p data-neighbourhood-editorial>We will publish area information once it has been reviewed against current listings and reliable local sources.</p><a class="button button-yellow" data-neighbourhood-listings href="/properties.html">View live listings</a></div>
+        <dl class="neighbourhood-facts"><div><dt>Property types</dt><dd>From current live inventory</dd></div><div><dt>Typical price and rent ranges</dt><dd>Pending live-data publication</dd></div><div><dt>Commute and amenities</dt><dd>Editorial review needed</dd></div><div><dt>Pros and considerations</dt><dd>Editorial review needed</dd></div></dl>
+      </section>
     </main>
     <!-- HILLTOP_SHARED_FOOTER -->
   </body>

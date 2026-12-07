@@ -260,9 +260,10 @@ h1,h2 {margin:0;}
  .homepage .hilltop-desktop-nav {display:none;}
  .homepage .hilltop-nav-actions {margin-left:auto;}
  .homepage .menu-button {display:block;min-width:44px;min-height:44px;}
- .homepage .mobile-menu {position:fixed;inset:88px 0 0;background:#fff;overflow:auto;padding:18px 24px 40px;}
- .homepage .mobile-menu a {font:600 16px/1.5 Arial;min-height:44px;padding:12px 0;}
- .homepage .mobile-menu .hilltop-mobile-group {font-size:11px;margin:20px 0 4px;color:var(--muted);}
+ .homepage .mobile-menu {position:fixed;inset:82px 12px 12px;background:linear-gradient(150deg,#071b46,#0b2f3f);overflow:auto;padding:20px 24px 40px;border:1px solid rgba(255,255,255,.18);border-radius:24px;box-shadow:0 24px 70px rgba(3,16,44,.36);z-index:80;}
+ .homepage .mobile-menu a {display:flex;align-items:center;font:600 16px/1.5 Arial;min-height:48px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;}
+ .homepage .mobile-menu .hilltop-mobile-group {font-size:11px;margin:20px 0 4px;color:#f4cf32;letter-spacing:.12em;text-transform:uppercase;}
+ .homepage .mobile-menu .hilltop-mobile-contact {color:#dce7ed;}
  .homepage .mobile-menu .hilltop-management-button {margin-block:16px;}
  .homepage #homepage-collection-grid.property-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
  .homepage .ht-service-grid {gap:16px;}
@@ -331,3 +332,52 @@ h1,h2 {margin:0;}
  .homepage .advanced-search {grid-template-columns:1fr;}
 }
 @media(prefers-reduced-motion:reduce) {.homepage *, .homepage *::before, .homepage *::after {scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
+
+/* Cinematic editorial shell for the public entry point. */
+@media (min-width: 721px) {
+  .homepage[data-ui="home-redesign"] .site-header { position:absolute; inset:18px 0 auto; min-height:0; background:transparent; border:0; z-index:20; }
+  .homepage[data-ui="home-redesign"] .hilltop-main-nav { width:min(1380px,calc(100% - 48px)); height:78px; min-height:78px; padding:0 20px; border:1px solid rgba(255,255,255,.24); border-radius:999px; background:rgba(7,27,70,.82); box-shadow:0 18px 50px rgba(3,16,44,.18); backdrop-filter:blur(16px); }
+  .homepage[data-ui="home-redesign"] .hilltop-official-brand { width:126px; height:68px; flex-basis:126px; }
+  .homepage[data-ui="home-redesign"] .hilltop-official-brand img { width:126px; height:112px; filter:brightness(0) invert(1); }
+  .homepage[data-ui="home-redesign"] .desktop-nav { gap:24px; }
+  .homepage[data-ui="home-redesign"] .desktop-nav a,.homepage[data-ui="home-redesign"] .hilltop-nav-dropdown summary,.homepage[data-ui="home-redesign"] .saved-link { color:#fff; }
+  .homepage[data-ui="home-redesign"] .hilltop-nav-dropdown summary::after { color:#f4cf32; }
+  .homepage[data-ui="home-redesign"] .hilltop-nav-actions { gap:10px; }
+  .homepage[data-ui="home-redesign"] .saved-link { padding:9px 13px; border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(255,255,255,.08); }
+  .homepage[data-ui="home-redesign"] .hilltop-login { color:#0b2f3f; border-color:#f4cf32; border-radius:999px; background:#f4cf32; font-weight:800; }
+  .homepage[data-ui="home-redesign"] .ht-hero { min-height:min(820px,100svh); padding:0; background:#071b46; }
+  .homepage[data-ui="home-redesign"] .ht-hero-layout { position:relative; display:block; width:100%; max-width:none; min-height:min(820px,100svh); }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo { position:absolute; inset:0; min-height:0; border-radius:0; }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(5,18,52,.78),rgba(5,18,52,.32) 46%,rgba(5,18,52,.06) 78%),linear-gradient(0deg,rgba(5,18,52,.72),transparent 42%); }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo::after { z-index:2; }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo figcaption { bottom:134px; }
+  .homepage[data-ui="home-redesign"] .ht-hero-copy { position:absolute; left:max(24px,calc((100% - 1240px)/2)); bottom:198px; z-index:3; max-width:660px; padding:0; color:#fff; }
+  .homepage[data-ui="home-redesign"] .ht-hero .ht-kicker { color:#f4cf32; }
+  .homepage[data-ui="home-redesign"] .ht-hero h1 { max-width:720px; color:#fff; font-size:clamp(54px,7vw,104px); line-height:.96; letter-spacing:-.055em; }
+  .homepage[data-ui="home-redesign"] .ht-hero h1 em { color:#f4cf32; }
+  .homepage[data-ui="home-redesign"] .ht-hero-copy>p:not(.ht-kicker) { max-width:510px; color:rgba(255,255,255,.88); font-size:18px; }
+  .homepage[data-ui="home-redesign"] .search-shell { margin-top:-154px; padding-bottom:0; }
+  .homepage[data-ui="home-redesign"] .search-card { border:0; border-radius:18px; box-shadow:0 24px 60px rgba(4,20,55,.22); }
+}
+
+@media (max-width: 720px) {
+  .homepage[data-ui="home-redesign"] .site-header { position:absolute; inset:12px 0 auto; min-height:0; background:transparent; border:0; z-index:20; }
+  .homepage[data-ui="home-redesign"] .hilltop-main-nav { width:calc(100% - 24px); height:62px; min-height:62px; padding:0 10px; border:1px solid rgba(255,255,255,.24); border-radius:999px; background:rgba(7,27,70,.82); box-shadow:0 14px 34px rgba(3,16,44,.2); backdrop-filter:blur(14px); }
+  .homepage[data-ui="home-redesign"] .menu-button span { background:#fff; }
+  .homepage[data-ui="home-redesign"] .hilltop-official-brand { width:102px; height:56px; flex-basis:102px; }
+  .homepage[data-ui="home-redesign"] .hilltop-official-brand img { width:102px; height:94px; filter:brightness(0) invert(1); }
+  .homepage[data-ui="home-redesign"] .saved-link { color:#fff; }
+  .homepage[data-ui="home-redesign"] .hilltop-login { display:none; }
+  .homepage[data-ui="home-redesign"] .ht-hero { min-height:720px; padding:0; background:#071b46; }
+  .homepage[data-ui="home-redesign"] .ht-hero-layout { position:relative; display:block; width:100%; min-height:720px; }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo { display:block; position:absolute; inset:0; min-height:0; border-radius:0; }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,rgba(5,18,52,.86),rgba(5,18,52,.2) 62%,rgba(5,18,52,.18)); }
+  .homepage[data-ui="home-redesign"] .ht-hero-photo figcaption { display:none; }
+  .homepage[data-ui="home-redesign"] .ht-hero-copy { position:absolute; inset:auto 20px 198px; z-index:3; padding:0; color:#fff; }
+  .homepage[data-ui="home-redesign"] .ht-hero .ht-kicker { color:#f4cf32; }
+  .homepage[data-ui="home-redesign"] .ht-hero h1 { color:#fff; font-size:clamp(47px,13vw,70px); line-height:.98; }
+  .homepage[data-ui="home-redesign"] .ht-hero h1 em { color:#f4cf32; }
+  .homepage[data-ui="home-redesign"] .ht-hero-copy>p:not(.ht-kicker) { color:rgba(255,255,255,.9); font-size:15px; }
+  .homepage[data-ui="home-redesign"] .search-shell { margin-top:-164px; padding-bottom:0; }
+  .homepage[data-ui="home-redesign"] .search-card { border:0; border-radius:16px; box-shadow:0 20px 44px rgba(4,20,55,.3); }
+}

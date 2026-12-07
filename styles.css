@@ -129,6 +129,18 @@ dialog {
       url("assets/hero-villa-mobile.webp");
   }
 }
+
+/* Demo inventory announces itself above the shell. Keep that notice and the
+   catalogue heading readable when the shared navigation is in the document. */
+.public-site[data-ui="competitive"]:has(.demo-data-banner) .hilltop-header.hp-navigation-refined {
+  position: sticky;
+  inset: auto;
+  background: #071b46;
+  padding-block: 8px;
+}
+.public-site[data-ui="competitive"]:has(.demo-data-banner) .hp-navigation-refined .hilltop-main-nav {
+  width: min(1440px, calc(100% - 48px));
+}
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea):focus-visible {
     outline: 3px solid Highlight;
@@ -2952,6 +2964,43 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .public-site[data-ui="competitive"] .floating-support { bottom:calc(var(--hp-bottom-actions) + 12px);right:12px; }
   .public-site[data-ui="competitive"] .property-page { padding-bottom:calc(var(--hp-bottom-actions) + 24px); }
   html { scroll-padding-bottom:calc(var(--hp-bottom-actions) + 16px); }
+}
+
+/* Shared floating navigation treatment across the public marketplace. */
+@media (min-width: 721px) {
+  .public-site[data-ui="competitive"] .hilltop-header.hp-navigation-refined {
+    position: absolute;
+    inset: 18px 0 auto;
+    background: transparent;
+    border: 0;
+    z-index: 70;
+  }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-main-nav {
+    width: min(1440px, calc(100% - 48px));
+    min-height: 76px;
+    padding: 0 20px;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 999px;
+    background: rgba(7,27,70,.86);
+    box-shadow: 0 18px 50px rgba(3,16,44,.18);
+    backdrop-filter: blur(16px);
+  }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-official-brand img { filter: brightness(0) invert(1); }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-desktop-nav > a,
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-nav-dropdown summary,
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-saved-link { color: #fff; }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-login { color: #0b2f3f; border-color: #f4cf32; border-radius: 999px; background: #f4cf32; }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-talk-link { border-radius: 999px; }
+  .public-site[data-ui="competitive"]:has(.hp-navigation-refined) { --public-header-offset: 0px; }
+}
+
+@media (max-width: 720px) {
+  .public-site[data-ui="competitive"] .hilltop-header.hp-navigation-refined { position:absolute; inset:12px 0 auto; background:transparent; border:0; z-index:70; }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-main-nav { width:calc(100% - 24px); min-height:62px; height:62px; border:1px solid rgba(255,255,255,.24); border-radius:999px; background:rgba(7,27,70,.86); box-shadow:0 14px 34px rgba(3,16,44,.2); backdrop-filter:blur(14px); }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-official-brand img { filter:brightness(0) invert(1); }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .menu-button span { background:#fff; }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-saved-link { color:#fff; }
+  .public-site[data-ui="competitive"] .hp-navigation-refined .hilltop-mobile-menu { margin-top:76px; border-radius:18px; box-shadow:0 20px 50px rgba(3,16,44,.24); }
 }
 @media(prefers-reduced-motion:reduce) {
   .hp-action,.hp-card,.hp-card img { transition:none; }
