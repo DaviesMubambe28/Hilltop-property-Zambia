@@ -1,0 +1,43 @@
+/* Shared luxury design contract for every customer-facing route. */
+:root {
+  --navy-950: #07152f;
+  --navy-900: #0b2050;
+  --navy-800: #112e6c;
+  --gold-500: #d6b755;
+  --gold-400: #e7c964;
+  --yellow-brand: #f3d900;
+  --ivory: #f7f7f3;
+  --white: #fff;
+  --ink: #131b2e;
+  --muted: #667085;
+  --border: #e4e8ef;
+  --font-display: Montserrat, Arial, sans-serif;
+  --font-body: Inter, Arial, sans-serif;
+  --text-hero: clamp(3rem, 7vw, 5.5rem);
+  --text-page: clamp(2.25rem, 5vw, 4rem);
+  --text-section: clamp(1.75rem, 3.2vw, 3rem);
+  --text-body: 1rem;
+  --container-width: 80rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --section-gap: clamp(3rem, 8vw, 7rem);
+  --radius-sm: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --shadow-nav: 0 12px 40px rgba(7, 21, 47, .18);
+  --shadow-card: 0 18px 38px rgba(7, 27, 70, .12);
+  --ease-luxury: cubic-bezier(.22, 1, .36, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 280ms;
+  --duration-reveal: 500ms;
+  --duration-gallery: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-normal: 1ms;
+    --duration-reveal: 1ms;
+    --duration-gallery: 1ms;
+  }
+}

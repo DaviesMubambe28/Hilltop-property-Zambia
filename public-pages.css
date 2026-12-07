@@ -229,9 +229,9 @@ body.catalogue-page[data-ui="competitive"] .result-toolbar select {min-height:44
 @media (prefers-reduced-motion:reduce) { .public-site .hilltop-mobile-menu { animation:none; } }
 
 /* Shared catalogue interaction polish: restrained lift, consistent crop and focus. */
-.public-site .property-card { transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
-.public-site .property-card:hover { transform:translateY(-4px); border-color:rgba(7,27,70,.28); box-shadow:0 18px 38px rgba(7,27,70,.12); }
-.public-site .property-card .property-image img { transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+.public-site .property-card { transition:transform var(--duration-normal) var(--ease-luxury), box-shadow var(--duration-normal) var(--ease-luxury), border-color var(--duration-fast) ease; }
+.public-site .property-card:hover { transform:translateY(-4px); border-color:rgba(7,27,70,.28); box-shadow:var(--shadow-card); }
+.public-site .property-card .property-image img { transition:transform 450ms var(--ease-luxury); }
 .public-site .property-card:hover .property-image img { transform:scale(1.035); }
 .public-site .property-card:focus-within { outline:3px solid rgba(244,207,50,.75); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .public-site .property-card, .public-site .property-card .property-image img { transition:none; } }
