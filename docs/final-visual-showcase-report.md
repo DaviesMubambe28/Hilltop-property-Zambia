@@ -10,6 +10,8 @@
 - About, contact, resources, guides and neighbourhoods: shared editorial shell, consistent heroes, typography and enquiry/recovery paths.
 - Saved and compare: shared public navigation and responsive customer-tool layouts.
 - Mobile navigation: compact capsule header and full-screen rounded navy overlay with grouped, touch-sized links.
+- Shared token contract: centralized luxury palette, type scale, spacing, radii, shadows and motion durations in `src/styles/tokens.css`.
+- Header motion: scroll-state class with opacity/shadow transition and accessible mobile focus trapping.
 
 ## Components refined
 
