@@ -149,6 +149,9 @@ if (header) {
   }
 
   updateActiveNavigation();
+  const syncScrollState = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
+  syncScrollState();
+  window.addEventListener('scroll', syncScrollState, { passive: true });
   window.addEventListener('popstate', updateActiveNavigation);
   window.addEventListener('hilltop:navigation-change', updateActiveNavigation);
 }

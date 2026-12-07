@@ -234,6 +234,8 @@ body.catalogue-page[data-ui="competitive"] .result-toolbar select {min-height:44
 .public-site .property-card .property-image img { transition:transform 450ms var(--ease-luxury); }
 .public-site .property-card:hover .property-image img { transform:scale(1.035); }
 .public-site .property-card:focus-within { outline:3px solid rgba(244,207,50,.75); outline-offset:3px; }
+.public-site .hilltop-header .hilltop-main-nav { transition:background var(--duration-normal) var(--ease-luxury), box-shadow var(--duration-normal) var(--ease-luxury), transform var(--duration-normal) var(--ease-luxury); }
+.public-site .hilltop-header.is-scrolled .hilltop-main-nav { background:rgba(7,21,47,.98); box-shadow:var(--shadow-nav); }
 @media (prefers-reduced-motion:reduce) { .public-site .property-card, .public-site .property-card .property-image img { transition:none; } }
 @media (max-width: 400px) {
   .public-site .hilltop-main-nav { width:calc(100% - 16px); padding-inline:8px; }
