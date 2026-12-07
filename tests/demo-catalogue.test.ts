@@ -31,7 +31,8 @@ describe('development catalogue', () => {
 
   it('uses distinct, type-appropriate lead imagery for the core property categories', () => {
     const expectedImages = new Map([
-      ['DEMO-RENT-001', '/assets/categories/houses-720w.jpg'],
+      ['DEMO-SALE-001', '/assets/hero/selected-01-villa.jpg'],
+      ['DEMO-RENT-001', '/assets/hero/country-estate.webp'],
       ['DEMO-APT-001', '/assets/categories/apartments-500w.jpg'],
       ['DEMO-PLOT-001', '/assets/categories/land-720w.jpg'],
       ['DEMO-OFFICE-001', '/assets/categories/commercial-422w.jpg'],

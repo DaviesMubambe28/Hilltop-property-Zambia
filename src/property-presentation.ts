@@ -267,7 +267,7 @@ export function renderPropertyCard(property: Property, preview = false, homepage
   const displayTitle = presentationTitle(property);
   const localImageSource = image?.storage_path.startsWith('/assets/') ? ` src="${safeText(image.storage_path)}"` : '';
   const imageMarkup = image
-    ? `<a href="${href}" aria-label="View ${safeText(displayTitle)}"><img data-storage-path="${safeText(image.storage_path)}"${localImageSource} alt="${safeText(image.alt_text || displayTitle)}" width="720" height="540" loading="lazy" decoding="async" />${localImageSource ? '' : '<span class="property-image-loading" aria-hidden="true">Loading photograph&hellip;</span>'}</a>`
+    ? `<a href="${href}" aria-label="View ${safeText(displayTitle)}"><img data-storage-path="${safeText(image.storage_path)}"${localImageSource} alt="${safeText(image.alt_text || displayTitle)}" width="720" height="540" loading="${homepage ? 'eager' : 'lazy'}" decoding="async"${featured ? ' fetchpriority="high"' : ''} />${localImageSource ? '' : '<span class="property-image-loading" aria-hidden="true">Loading photograph&hellip;</span>'}</a>`
     : propertyImageFallbackMarkup(property.property_type?.name, property.property_type?.slug);
   const factsMarkup = facts
     .map(fact => `<div><dt>${referenceFactIcon(fact.label)}${safeText(fact.label)}</dt><dd>${safeText(fact.value)}</dd></div>`)

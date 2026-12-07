@@ -338,8 +338,10 @@ async function loadHomepageSections(): Promise<void> {
           : listing === 'sale' ? 'View all properties for sale <span aria-hidden="true">↗</span>' : 'View all rentals <span aria-hidden="true">↗</span>';
       }
       if (!unique.length) {
+        sectionGrid.dataset.cardCount = '0';
         homepageSectionState(sectionGrid, listing === 'sale' ? 'No properties for sale right now' : 'No rentals available right now', '<p>Tell Hilltop what you are looking for and we’ll help you find the next option.</p><a class="button button-dark" href="/contact.html">Ask about properties →</a>');
       } else {
+        sectionGrid.dataset.cardCount = String(unique.length);
         sectionGrid.innerHTML = unique.map(property => renderPropertyCard(property, demoPreview, true, false, true)).join('');
       }
       sectionGrid.removeAttribute('aria-busy');
@@ -351,6 +353,8 @@ async function loadHomepageSections(): Promise<void> {
     if (featuredGrid) {
       removeFeaturedDuplicateCards(featuredGrid, homepageSaleGrid);
       removeFeaturedDuplicateCards(featuredGrid, homepageRentGrid);
+      homepageSaleGrid.dataset.cardCount = String(homepageSaleGrid.querySelectorAll('.hp-card').length);
+      homepageRentGrid.dataset.cardCount = String(homepageRentGrid.querySelectorAll('.hp-card').length);
     }
     updateComparisonButtons();
   } catch {
@@ -504,7 +508,14 @@ async function loadFeaturedGallery(view: HomepageDiscoveryView = homepageDiscove
       if(browse)browse.hidden=false;
       return;
     }
+    featuredGrid.dataset.cardCount = String(featured.length);
     featuredGrid.innerHTML = featured.map(property => renderPropertyCard(property, demoPreview, true, true)).join('');
+    if (homepageSaleGrid && homepageRentGrid) {
+      removeFeaturedDuplicateCards(featuredGrid, homepageSaleGrid);
+      removeFeaturedDuplicateCards(featuredGrid, homepageRentGrid);
+      homepageSaleGrid.dataset.cardCount = String(homepageSaleGrid.querySelectorAll('.hp-card').length);
+      homepageRentGrid.dataset.cardCount = String(homepageRentGrid.querySelectorAll('.hp-card').length);
+    }
     featured.forEach(property => properties.set(property.id, property));
     const controls = document.querySelector<HTMLElement>('#homepage-featured-carousel-controls');
     if (controls) installFeaturedCarousel(featuredGrid, controls);
