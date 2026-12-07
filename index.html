@@ -21,6 +21,7 @@
 <!-- hilltop-responsive-hero-v1 -->
 <link rel="stylesheet" href="/homepage-redesign.css"/>
 <link rel="stylesheet" href="/homepage-brand.css"/>
+<link rel="stylesheet" href="/homepage-marketplace.css"/>
 </head>
   <body class="homepage public-site" data-ui="home-redesign">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -30,9 +31,9 @@
       <section class="ht-hero" aria-labelledby="hero-title">
         <div class="container ht-hero-layout">
           <div class="ht-hero-copy">
-            <p class="ht-kicker"><span aria-hidden="true"></span> HILLTOP PROPERTIES ZAMBIA</p>
+            <p class="ht-kicker"><span aria-hidden="true"></span> DISTINCTIVE HOMES. LOCAL EXPERTISE.</p>
             <h1 id="hero-title">Find your place<br> <em>in Zambia.</em></h1>
-            <p>Homes, land and local guidance for your next move.</p>
+            <p>Explore exceptional homes, land and investment opportunities with a team that knows Zambia.</p>
           </div>
           <figure class="ht-hero-photo">
             <picture><source media="(max-width:720px)" srcset="/assets/hero/family-home-mobile.webp"><img src="/assets/hero/family-home.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
@@ -44,18 +45,20 @@
       <section class="search-shell" id="property-search-section" aria-label="Find a property">
         <div class="container search-card">
           <div class="search-tabs">
-            <div role="tablist" aria-label="Buy or rent"><button type="button" class="active" role="tab" aria-selected="true" data-listing="sale">Buy</button><button type="button" role="tab" aria-selected="false" data-listing="rent">Rent</button></div>
-            <span class="ht-search-hint">A place to live. Space to grow.</span>
+            <div role="tablist" aria-label="Property search type"><button type="button" class="active" role="tab" aria-selected="true" data-listing="sale">Buy</button><button type="button" role="tab" aria-selected="false" data-listing="rent">Rent</button><button type="button" role="tab" aria-selected="false" data-listing="all" data-category="plot">Land</button></div>
+            <span class="ht-search-hint">Search Hilltop's published property catalogue.</span>
             <button class="advanced" type="button" aria-expanded="false" aria-controls="advanced-search"><span aria-hidden="true">☷</span> More filters</button>
           </div>
           <form id="property-search" class="search-form" action="/properties.html" method="get">
             <input type="hidden" name="listing" value="sale" id="ht-listing-value">
             <div class="hp-search-primary">
               <input type="hidden" name="currency" value="ZMW">
-              <label class="ht-location">City or neighbourhood<input id="search-query" name="q" type="search" maxlength="120" placeholder="e.g. Lusaka" autocomplete="off" list="supported-locations"><datalist id="supported-locations"></datalist></label>
+              <label class="ht-location">City or neighbourhood<input id="search-query" name="q" type="search" maxlength="120" placeholder="e.g. Kabulonga or Lusaka" autocomplete="off" list="supported-locations"><datalist id="supported-locations"></datalist></label>
               <label class="ht-type">Property type<select id="search-type" name="propertyType"><option value="">Any type</option></select></label>
-              <label class="ht-budget"><span id="homepage-budget-label">Maximum budget (ZMW)</span><input id="search-max-price" name="maxPrice" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="Any budget"></label>
-              <button class="button button-yellow search-button" type="submit">Find properties <span aria-hidden="true">↗</span></button>
+              <label class="ht-min-budget">Minimum price (ZMW)<input name="minPrice" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="No minimum"></label>
+              <label class="ht-budget"><span id="homepage-budget-label">Maximum price (ZMW)</span><input id="search-max-price" name="maxPrice" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="No maximum"></label>
+              <label class="ht-bedrooms">Bedrooms<select id="search-bedrooms" name="bedrooms"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+              <button class="button button-yellow search-button" type="submit">Search properties</button>
             </div>
             <p id="search-budget-note" class="ht-budget-note" hidden>Rental budgets filter the advertised amount. Some payment periods are unconfirmed; check the listing before comparing rentals.</p>
             <div id="homepage-search-lookup-feedback"></div>
@@ -63,9 +66,7 @@
               <label>Province<select id="search-province" name="province"><option value="">All provinces</option></select></label>
               <label>City<select id="search-city" name="city"><option value="">All cities</option></select></label>
               <label>Neighbourhood<select id="search-neighbourhood" name="neighbourhood"><option value="">All neighbourhoods</option></select></label>
-              <label>Bedrooms (minimum)<input id="search-bedrooms" name="bedrooms" type="number" min="0" max="20" placeholder="Any"></label>
               <label>Bathrooms (minimum)<input name="bathrooms" type="number" min="0" max="20" placeholder="Any"></label>
-              <label>Minimum budget (ZMW)<input name="minPrice" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="No minimum"></label>
               <label>Minimum land size (m²)<input name="minLandSize" type="number" min="0" placeholder="Any"></label>
               <fieldset class="amenity-filters"><legend>Property features</legend><label><input type="checkbox" name="amenity" value="borehole"> Borehole</label><label><input type="checkbox" name="amenity" value="solar"> Solar</label><label><input type="checkbox" name="amenity" value="gated-community"> Gated community</label></fieldset>
               <button type="button" class="link-button clear-search">Clear filters</button>
@@ -97,10 +98,10 @@
         </div>
       </section>
 
-      <section class="ht-section ht-listings" id="properties" aria-labelledby="properties-title" hidden>
+      <section class="ht-section ht-listings" id="properties" aria-labelledby="properties-title">
         <div class="container">
           <header class="ht-section-heading homepage-inventory-heading">
-            <div><p class="ht-kicker">CURRENTLY AVAILABLE</p><h2 id="properties-title">Find a place that fits.</h2><p>Browse current homes, land and rentals from Hilltop Properties Zambia.</p><p id="catalogue-summary" class="catalogue-summary">Checking available properties…</p></div>
+            <div><p class="ht-kicker">THE HILLTOP COLLECTION</p><h2 id="properties-title">More possibilities. One trusted place.</h2><p>Browse published homes, rentals and land opportunities from Hilltop Properties Zambia.</p><p id="catalogue-summary" class="catalogue-summary">Checking available properties…</p></div>
             <nav class="homepage-section-jumps" aria-label="Jump to property section"><a href="#properties-for-sale">For sale <span data-section-count="sale" aria-label="sale listings"></span></a><a href="#properties-to-rent">To rent <span data-section-count="rent" aria-label="rental listings"></span></a></nav>
           </header>
 
@@ -156,6 +157,7 @@
             <a class="ht-category-story property-type-card" href="/properties.html?category=plot&amp;listing=all" data-type-slugs="plot land vacant-land" data-type-listing="all"><img src="/assets/categories/land-720w.jpg" alt="Open land with a rural access road" width="720" height="480" loading="lazy" decoding="async"><span><small>LAND &amp; PLOTS</small><strong>Build what comes next.</strong><em>Explore land</em></span></a>
             <a class="ht-category-story property-type-card" href="/properties.html?category=farm&amp;listing=all" data-type-slugs="farm farms" data-type-listing="all"><img src="/assets/categories/farms-720w.jpg" alt="Agricultural fields viewed from above" width="720" height="480" loading="lazy" decoding="async"><span><small>FARMS</small><strong>Find room to grow.</strong><em>Explore farms</em></span></a>
             <a class="ht-category-story property-type-card" href="/properties.html?listing=all&amp;q=commercial" data-type-slugs="office commercial-office retail warehouse" data-type-listing="all"><img src="/assets/categories/commercial-422w.jpg" alt="Modern commercial building" width="422" height="281" loading="lazy" decoding="async"><span><small>COMMERCIAL</small><strong>Move business forward.</strong><em>View commercial property</em></span></a>
+            <a class="ht-category-story property-type-card" href="/properties.html?listing=investment" data-type-slugs="estate farm commercial" data-type-listing="investment"><img src="/assets/categories/estates-500w.jpg" alt="Country estate used as editorial investment imagery" width="500" height="333" loading="lazy" decoding="async"><span><small>INVESTMENT PROPERTY</small><strong>Look beyond today.</strong><em>Explore investment opportunities</em></span></a>
           </div>
           <p class="ht-photo-note">Category photography is editorial and does not depict current listings.</p>
         </div>
@@ -163,10 +165,13 @@
 
       <section class="ht-section ht-explore ht-places" id="popular-places" aria-labelledby="ht-explore-title">
         <div class="container">
-          <header class="ht-section-heading"><div><p class="ht-kicker">PLACES TO DISCOVER</p><h2 id="ht-explore-title">See where life could take you.</h2><p>Begin with Zambia's capital or explore the gateway to the Victoria Falls region.</p></div><a class="ht-inline-link" href="/neighbourhood-guides.html">Explore area guides</a></header>
-          <div class="ht-area-grid">
-            <a class="ht-area" href="/properties.html?q=Lusaka"><img src="/assets/locations/lusaka-aerial.jpg" alt="Aerial view of Lusaka" width="1300" height="975" loading="lazy" decoding="async"><div><small>THE CAPITAL &amp; SURROUNDS</small><h3>Lusaka <span aria-hidden="true">↗</span></h3><p>Browse properties in and around the city.</p></div></a>
-            <a class="ht-area" href="/properties.html?q=Livingstone"><img src="/assets/locations/livingstone.jpg" alt="Victoria Falls, near Livingstone" width="900" height="600" loading="lazy" decoding="async"><div><small>THE SOUTHERN PROVINCE</small><h3>Livingstone <span aria-hidden="true">↗</span></h3><p>Explore properties in the Livingstone area.</p></div></a>
+          <header class="ht-section-heading"><div><p class="ht-kicker">LUSAKA, NEIGHBOURHOOD BY NEIGHBOURHOOD</p><h2 id="ht-explore-title">Find the area that feels right.</h2><p>Start with a sought-after neighbourhood, then refine the live catalogue around your needs.</p></div><a class="ht-inline-link" href="/neighbourhood-guides.html">Explore area guides</a></header>
+          <div class="ht-neighbourhood-grid">
+            <a class="ht-neighbourhood ht-neighbourhood-featured" href="/properties.html?q=Kabulonga"><img src="/assets/categories/houses-720w.jpg" alt="Contemporary residential architecture" width="720" height="480" loading="lazy" decoding="async"><span><small>ESTABLISHED &amp; LEAFY</small><strong>Kabulonga</strong><em>Browse properties</em></span></a>
+            <a class="ht-neighbourhood" href="/properties.html?q=Roma"><strong>Roma</strong><span>Explore the area</span></a>
+            <a class="ht-neighbourhood" href="/properties.html?q=Leopards%20Hill"><strong>Leopards Hill</strong><span>Explore the area</span></a>
+            <a class="ht-neighbourhood" href="/properties.html?q=Ibex%20Hill"><strong>Ibex Hill</strong><span>Explore the area</span></a>
+            <a class="ht-neighbourhood" href="/properties.html?q=New%20Kasama"><strong>New Kasama</strong><span>Explore the area</span></a>
           </div>
           <div class="ht-type-shortcuts" aria-label="Explore property types" hidden><span>Or start with a property type</span>
             <a class="property-type-card" href="/properties.html?listing=sale&amp;q=house" data-type-slugs="house houses" data-type-listing="sale">Houses <span aria-hidden="true">↗</span></a>
@@ -174,7 +179,7 @@
             <a class="property-type-card" href="/properties.html?listing=sale&amp;q=land" data-type-slugs="plot land vacant-land" data-type-listing="sale">Land &amp; plots <span aria-hidden="true">↗</span></a>
             <a class="property-type-card" href="/properties.html?listing=rent&amp;q=office" data-type-slugs="office commercial-office" data-type-listing="rent">Commercial <span aria-hidden="true">↗</span></a>
           </div>
-          <p class="ht-photo-note">Area photography shows Lusaka and Victoria Falls; it does not depict listed properties.</p>
+          <p class="ht-photo-note">Neighbourhood photography is editorial and does not depict a current listing. Search results reflect published inventory.</p>
         </div>
       </section>
 

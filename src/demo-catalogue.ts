@@ -22,7 +22,7 @@ function listing(overrides: DemoOverrides): Property {
 const demoPropertiesSeed: Property[] = [];
 function add(overrides: DemoOverrides) { const property = listing(overrides); demoPropertiesSeed.push(property); return property; }
 
-add({ ...demoProperty });
+add({ ...demoProperty, images: demoImage('/assets/categories/houses-720w.jpg', 'Demonstration contemporary family home') });
 add({ reference: 'DEMO-RENT-001', slug: 'demo-ibex-hill-rental', title: '[DEMO] Ibex Hill rental home', listing_type: 'rent', price: 28_000, price_period: 'month', bedrooms: 3, bathrooms: 2, floor_size: 220, location: { name: 'Ibex Hill, Lusaka', slug: 'ibex-hill' }, property_type: { name: 'House', slug: 'house' }, images: demoImage('/assets/categories/houses-720w.jpg', 'Demonstration residential house'), is_featured: true });
 add({ reference: 'DEMO-APT-001', slug: 'demo-foxdale-apartment', title: '[DEMO] Foxdale apartment', listing_type: 'sale', price: 1_750_000, bedrooms: 2, bathrooms: 2, floor_size: 115, location: { name: 'Foxdale, Lusaka', slug: 'foxdale' }, property_type: { name: 'Apartment', slug: 'apartment' }, images: demoImage('/assets/categories/apartments-500w.jpg', 'Demonstration apartment building') });
 add({ reference: 'DEMO-PLOT-001', slug: 'demo-chongwe-residential-plot', title: '[DEMO] Chongwe residential plot', listing_type: 'sale', price: 620_000, bedrooms: 0, bathrooms: 0, floor_size: null, land_size: 1800, location: { name: 'Chongwe, Lusaka', slug: 'chongwe' }, property_type: { name: 'Plot', slug: 'plot' }, images: demoImage('/assets/categories/land-720w.jpg', 'Demonstration open land with road access'), latitude: -15.329, longitude: 28.682 });

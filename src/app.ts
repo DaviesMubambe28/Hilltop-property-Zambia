@@ -111,10 +111,6 @@ function notify(message: string) {
   window.setTimeout(() => toast.classList.remove('visible'), 3000);
 }
 
-function removeFeaturedDuplicates(featuredRoot: ParentNode): void {
-  removeFeaturedDuplicateCards(featuredRoot, document.querySelector<HTMLElement>('#homepage-collection-grid'));
-}
-
 function openAlertDialog(): void {
   if (demoPreview) {
     notify('Development preview only — property alerts are not persisted.');
@@ -368,10 +364,7 @@ async function loadHomepageSections(): Promise<void> {
 
 async function loadCatalogue() {
   if (document.body.classList.contains('homepage')) {
-    // The previous multi-section loader remains available for older homepage
-    // markup, but the current homepage uses the focused discovery gallery.
-    void loadHomepageSections;
-    void removeFeaturedDuplicates;
+    await loadHomepageSections();
     return;
   }
   if (!grid || !pagination) return;
@@ -1239,6 +1232,8 @@ document.querySelectorAll<HTMLButtonElement>('.search-tabs [data-listing]').forE
     for (const key of ['price', 'minPrice', 'maxPrice']) params.delete(key);
   }
   params.set('listing', nextListing);
+  if (button.dataset.category) params.set('category', button.dataset.category);
+  else params.delete('category');
   params.delete('page');
   const current = new URLSearchParams(location.search);
   if (current.get('view') === 'map') params.set('view', 'map');

@@ -293,7 +293,8 @@ export function renderPropertyCard(property: Property, preview = false, homepage
       <dl class="ledger">${factsMarkup}</dl>` : `<dl class="ledger">${factsMarkup}</dl>
       <div class="hp-reference-bottom">${agentMarkup}</div>`}
       <div class="card-actions">
-        <a class="property-link" href="${href}">View property →</a>
+        <a class="property-link" href="${href}">View property</a>
+        <a class="property-enquire-link" href="/contact.html?property=${encodeURIComponent(property.slug)}">Enquire</a>
       </div>
     </div>
   </article>`;
