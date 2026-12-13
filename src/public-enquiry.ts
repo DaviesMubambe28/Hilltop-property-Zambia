@@ -4,6 +4,17 @@ import type { EnquiryInput } from './types';
 import { createSubmissionController } from './lead-submission';
 import './public-widgets';
 
+if (window.location.pathname === '/contact.html' && new URLSearchParams(window.location.search).get('topic') === 'property-management') {
+  const contactForm = document.querySelector<HTMLFormElement>('[data-public-enquiry="general"]');
+  const message = contactForm?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+  if (contactForm && message) {
+    contactForm.id = 'contact-enquiry';
+    contactForm.style.scrollMarginTop = '120px';
+    message.value = 'Hilltop Property Management System — Early Interest\n\nI would like to enquire about the upcoming Property Management System.';
+    requestAnimationFrame(() => contactForm.scrollIntoView({ block: 'start' }));
+  }
+}
+
 document.querySelectorAll<HTMLFormElement>('[data-public-enquiry]').forEach((form) => {
   const controller = createSubmissionController();
   form.dataset.idempotencyKey = crypto.randomUUID();

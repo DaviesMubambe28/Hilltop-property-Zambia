@@ -187,6 +187,8 @@ async function loadCustomerViewings(signal: AbortSignal) {
   }
 
   const appointments = result.data as CustomerViewing[];
+  const count = document.getElementById('account-viewing-count');
+  if (count) count.textContent = `${appointments.length} appointment${appointments.length === 1 ? '' : 's'}`;
 
   if (!appointments.length) {
     target.innerHTML = `
@@ -468,6 +470,8 @@ export async function mountAccount(session: VerifiedAccountSession, signal: Abor
   sectionLoaders.clear();
   signal.addEventListener('abort', () => sectionLoaders.clear(), { once: true });
 
+  const welcome = document.querySelector<HTMLElement>('#account-overview h1');
+  if (welcome && session.profile.full_name?.trim()) welcome.textContent = `Welcome, ${session.profile.full_name.trim().split(/\s+/)[0]}.`;
   const form = document.querySelector<HTMLFormElement>('#profile-form');
   if (form) {
     (form.elements.namedItem('full_name') as HTMLInputElement).value = session.profile.full_name ?? '';
@@ -520,10 +524,12 @@ export async function mountAccount(session: VerifiedAccountSession, signal: Abor
       if (!Array.isArray(result.data)) throw new Error('Invalid account section response.');
       const target = document.getElementById('saved-list');
       if (!target) return;
+      const count = document.getElementById('account-saved-count');
+      if (count) count.textContent = `${result.data.length} saved propert${result.data.length === 1 ? 'y' : 'ies'}`;
       target.innerHTML = (result.data ?? []).map((item) => {
         const property = Array.isArray(item.property) ? item.property[0] : item.property;
-        return `<article class="content-card"><b>${safeText(property?.title ?? 'Unavailable saved listing')}</b><span> · ${property?.price == null ? 'Unavailable listing' : `${safeText(property.currency)} ${property.price}`}</span><button data-remove-saved="${safeText(item.property_id)}">Remove</button></article>`;
-      }).join('') || '<p>No saved properties yet.</p>';
+        return `<article class="content-card"><b>${safeText(property?.title ?? 'Unavailable saved listing')}</b><span> · ${property?.price == null ? 'Unavailable listing' : `${safeText(property.currency)} ${property.price}`}</span>${property?.slug && property.status === 'published' ? `<a href="/property/${encodeURIComponent(property.slug)}">View property</a>` : ''}<button data-remove-saved="${safeText(item.property_id)}">Remove</button></article>`;
+      }).join('') || '<div class="account-empty"><h3>Your next favourite property is waiting.</h3><p>Explore the property catalogue and save properties that interest you.</p><a class="button button-dark" href="/properties.html">Browse properties</a></div>';
     }),
     loadAccountSection(signal, 'search-list', async () => {
       const result = await client
@@ -536,6 +542,8 @@ export async function mountAccount(session: VerifiedAccountSession, signal: Abor
       if (!Array.isArray(result.data)) throw new Error('Invalid account section response.');
       const target = document.getElementById('search-list');
       if (!target) return;
+      const count = document.getElementById('account-search-count');
+      if (count) count.textContent = `${result.data.length} saved search${result.data.length === 1 ? '' : 'es'}`;
       target.innerHTML = (result.data ?? []).map((item) => {
         const params = searchParamsFromFilters({
           ...item.filters,
@@ -557,6 +565,8 @@ export async function mountAccount(session: VerifiedAccountSession, signal: Abor
       if (!Array.isArray(result.data)) throw new Error('Invalid account section response.');
       const target = document.getElementById('notification-list');
       if (!target) return;
+      const count = document.getElementById('account-notification-count');
+      if (count) count.textContent = `${result.data.length} notification${result.data.length === 1 ? '' : 's'}`;
       target.innerHTML = (result.data ?? []).map((item) =>
         `<article class="content-card"><b>${safeText(item.title)}</b><p>${safeText(item.body)}</p><small>${new Date(item.created_at).toLocaleString()}</small>${item.read_at ? '' : `<button data-read-notification="${safeText(item.id)}">Mark read</button>`}</article>`
       ).join('') || '<p>No alerts yet.</p>';
@@ -648,6 +658,13 @@ export async function mountAccount(session: VerifiedAccountSession, signal: Abor
   ]);
 
   if (signal.aborted) return;
+  document.querySelectorAll<HTMLButtonElement>('[data-service-kind]').forEach(button => button.addEventListener('click', () => {
+    const select = document.querySelector<HTMLSelectElement>('#service-request-form select[name="kind"]');
+    if (!select) return;
+    select.value = button.dataset.serviceKind ?? '';
+    select.focus();
+    select.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, { signal }));
   document.addEventListener('click', async (event) => {
     if (signal.aborted || !(event.target instanceof Element)) return;
     const target = event.target;

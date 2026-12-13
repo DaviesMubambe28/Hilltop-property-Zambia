@@ -11,3 +11,12 @@ export function validateVerificationFile(file: Pick<File, 'size' | 'type' | 'nam
 export function safeStorageName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 160) || 'document';
 }
+
+export type VerificationReviewStatus = 'submitted' | 'under_review' | 'approved' | 'rejected' | 'expired';
+
+export function verificationReviewChoices(current: string): VerificationReviewStatus[] {
+  if (current === 'submitted') return ['submitted', 'under_review', 'approved', 'rejected', 'expired'];
+  if (current === 'under_review') return ['under_review', 'approved', 'rejected', 'expired'];
+  if (current === 'approved' || current === 'rejected' || current === 'expired') return [current];
+  return [];
+}

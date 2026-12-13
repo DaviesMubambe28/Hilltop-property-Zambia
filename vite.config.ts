@@ -1,8 +1,9 @@
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import type { Plugin } from 'vite';
+import { enhancePublicHead } from './scripts/public-seo-head.mjs';
 
 const propertyRoutes = {
   name: 'property-routes',
@@ -15,7 +16,11 @@ const propertyRoutes = {
   },
   configurePreviewServer(server: { middlewares: { use: (handler: (request: { url?: string }, response: unknown, next: () => void) => void) => void } }) {
     server.middlewares.use((request, _response, next) => {
-      if (request.url?.startsWith('/property/')) request.url = '/property.html';
+      if (request.url?.startsWith('/property/')) {
+        const slug = new URL(request.url, 'http://localhost').pathname.match(/^\/property\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/)?.[1];
+        request.url = slug && existsSync(resolve(import.meta.dirname, 'dist', 'property', slug, 'index.html'))
+          ? `/property/${slug}/index.html` : '/property.html';
+      }
       if (request.url?.startsWith('/neighbourhood/')) request.url = '/neighbourhood.html';
       next();
     });
@@ -39,7 +44,6 @@ function propertyManagementControl(rawUrl: string) {
     return `<button type="button" class="button button-yellow hilltop-management-button" disabled title="Property management is not yet available">Property management</button>`;
   }
 }
-const homepageCalculators = `<details class="footer-calculators" id="tools" open><summary>Calculators</summary><div class="footer-calculator-links"><button type="button" data-tool="mortgage">Mortgage calculator</button><button type="button" data-tool="affordability">Affordability calculator</button><button type="button" data-tool="rental">Rental yield calculator</button><button type="button" data-tool="cost">Buying cost estimator</button></div></details>`;
 
 function readComponent(name: string): string {
   return readFileSync(resolve(componentsDirectory, name), 'utf8');
@@ -79,16 +83,18 @@ function sharedSiteComponents(managementControl: string): Plugin {
         const socialLinks = readComponent('social-links.html');
         const common = { PHONE_URI: companyContact.phoneUri, PHONE_LABEL: companyContact.phoneLabel, EMAIL: companyContact.email, SOCIAL_LINKS: socialLinks };
         const pageDestination = isHomepage ? '/' : `/${filename}`;
-        const header = fillComponent(readComponent('site-header.html'), { ...common, ACCOUNT_CONTROL: accountControl(pageDestination), PROPERTY_MANAGEMENT_CONTROL: managementControl });
+        const header = fillComponent(readComponent('site-header.html'), { ...common, PROPERTY_MANAGEMENT_CONTROL: managementControl });
         const footer = fillComponent(readComponent('site-footer.html'), {
           ...common,
+          ACCOUNT_CONTROL: accountControl(pageDestination),
+          FOOTER_SOCIAL_LINKS: readComponent('footer-social-links.html'),
           YEAR: String(new Date().getFullYear()),
           ALERT_ID: isHomepage ? 'id="contact"' : '',
           ALERT_HREF: isHomepage ? '#properties' : '/#properties',
-          CALCULATORS: isHomepage ? homepageCalculators : '<a href="/#tools">Calculators</a>',
           MOTION_CONTROL: ''
         });
-        return html.replace(headerMarker, () => header).replace(footerMarker, () => footer);
+        return enhancePublicHead(html.replace(headerMarker, () => header).replace(footerMarker, () => footer)
+          .replace('</head>', '<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"/></head>'), filename);
       }
     }
   };
@@ -101,6 +107,6 @@ export default defineConfig(({ mode }) => {
   plugins: [propertyRoutes, sharedSiteComponents(managementControl)],
   server: { port: 4173, strictPort: true, watch: { ignored: ['**/work/**', '**/docs/screenshots/**', '**/test-results/**', '**/playwright-report/**'] } },
   preview: { port: 4173 },
-  build: { target: 'es2022', sourcemap: false,   rollupOptions: { input:   { main: resolve(import.meta.dirname, 'index.html'), homepagePrototype: resolve(import.meta.dirname, 'homepage-prototype.html'), resources: resolve(import.meta.dirname, 'resources.html'), safety: resolve(import.meta.dirname, 'how-to-buy-and-rent-safely.html'), diaspora: resolve(import.meta.dirname, 'invest-from-abroad.html'), neighbourhoods: resolve(import.meta.dirname, 'neighbourhood-guides.html'), neighbourhood: resolve(import.meta.dirname, 'neighbourhood.html'), insights: resolve(import.meta.dirname, 'insights.html'), developments: resolve(import.meta.dirname, 'developments.html'), properties: resolve(import.meta.dirname, 'properties.html'), saved: resolve(import.meta.dirname, 'saved.html'), sell: resolve(import.meta.dirname, 'sell.html'), about: resolve(import.meta.dirname, 'about.html'), contact: resolve(import.meta.dirname, 'contact.html'), admin: resolve(import.meta.dirname, 'admin.html'), editor: resolve(import.meta.dirname, 'editor.html'), agent: resolve(import.meta.dirname, 'agent.html'), account: resolve(import.meta.dirname, 'account.html'), property: resolve(import.meta.dirname, 'property.html'), compare: resolve(import.meta.dirname, 'compare.html'), signIn: resolve(import.meta.dirname, 'sign-in.html'), signUp: resolve(import.meta.dirname, 'sign-up.html'), acceptInvite: resolve(import.meta.dirname, 'accept-invite.html'), forgotPassword: resolve(import.meta.dirname, 'forgot-password.html'), resetPassword: resolve(import.meta.dirname, 'reset-password.html'), signOut: resolve(import.meta.dirname, 'sign-out.html') } } },
+  build: { target: 'es2022', sourcemap: false,   rollupOptions: { input:   { main: resolve(import.meta.dirname, 'index.html'), resources: resolve(import.meta.dirname, 'resources.html'), safety: resolve(import.meta.dirname, 'how-to-buy-and-rent-safely.html'), diaspora: resolve(import.meta.dirname, 'invest-from-abroad.html'), neighbourhoods: resolve(import.meta.dirname, 'neighbourhood-guides.html'), neighbourhood: resolve(import.meta.dirname, 'neighbourhood.html'), insights: resolve(import.meta.dirname, 'insights.html'), developments: resolve(import.meta.dirname, 'developments.html'), properties: resolve(import.meta.dirname, 'properties.html'), saved: resolve(import.meta.dirname, 'saved.html'), sell: resolve(import.meta.dirname, 'sell.html'), about: resolve(import.meta.dirname, 'about.html'), contact: resolve(import.meta.dirname, 'contact.html'), admin: resolve(import.meta.dirname, 'admin.html'), editor: resolve(import.meta.dirname, 'editor.html'), agent: resolve(import.meta.dirname, 'agent.html'), account: resolve(import.meta.dirname, 'account.html'), property: resolve(import.meta.dirname, 'property.html'), compare: resolve(import.meta.dirname, 'compare.html'), signIn: resolve(import.meta.dirname, 'sign-in.html'), signUp: resolve(import.meta.dirname, 'sign-up.html'), acceptInvite: resolve(import.meta.dirname, 'accept-invite.html'), forgotPassword: resolve(import.meta.dirname, 'forgot-password.html'), resetPassword: resolve(import.meta.dirname, 'reset-password.html'), signOut: resolve(import.meta.dirname, 'sign-out.html') } } },
 };
 });

@@ -5,13 +5,13 @@ export function updateCategoryFilters(clearHidden = false) {
   if (!form || !type) return;
   const routeCategory = new URLSearchParams(location.search).get('category') || '';
   const category = type.selectedOptions[0]?.dataset.category || routeCategory;
-  const land = ['plot', 'farm', 'estate', 'land'].includes(category);
+  const land = ['plot', 'farm', 'estate', 'land', 'land-farms'].includes(category);
   const commercial = ['office', 'retail', 'warehouse', 'commercial'].includes(category);
   const visibility: Record<string, boolean> = {
     bedrooms: !land && !commercial,
     bathrooms: !land,
     furnished: !land && !commercial,
-    minFloorSize: !['plot', 'land'].includes(category),
+    minFloorSize: !['plot', 'land', 'land-farms'].includes(category),
     minLandSize: category !== 'apartment',
   };
   Object.entries(visibility).forEach(([name, visible]) => {

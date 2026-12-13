@@ -6,6 +6,8 @@ const configuredExecutable =
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
 
 const linuxChromiumPath = '/usr/bin/chromium';
+const playwrightPort = process.env.PLAYWRIGHT_PORT?.trim() || '4173';
+const playwrightBaseUrl = `http://127.0.0.1:${playwrightPort}`;
 
 if (configuredExecutable && !existsSync(configuredExecutable)) {
   throw new Error(
@@ -31,25 +33,26 @@ export default defineConfig({
 
   webServer: {
     command:
-      'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+      `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${playwrightPort} --strictPort`,
 
-    url: 'http://127.0.0.1:4173',
+    url: playwrightBaseUrl,
 
-    reuseExistingServer: false,
+    reuseExistingServer:
+      process.env.PLAYWRIGHT_REUSE_EXISTING_SERVER === 'true',
 
     timeout: 120000,
 
     env: {
       VITE_SUPABASE_URL: 'not-configured',
       VITE_SUPABASE_ANON_KEY: 'not-configured',
-      VITE_SITE_URL: 'http://127.0.0.1:4173',
+      VITE_SITE_URL: playwrightBaseUrl,
       VITE_GA_MEASUREMENT_ID: '',
       VITE_WHATSAPP_NUMBER: '',
     },
   },
 
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: playwrightBaseUrl,
 
     trace: 'retain-on-failure',
 

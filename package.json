@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:release": "npm run build && node scripts/generate-public-property-pages.mjs && npm run verify:release",
+    "verify:release": "node scripts/run-verify-release.mjs",
     "preview": "vite preview",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest",

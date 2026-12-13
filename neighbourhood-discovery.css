@@ -1,0 +1,66 @@
+/* Homepage neighbourhood collection. Cards stay in the document regardless of inventory. */
+.homepage #popular-places {
+  padding-block: clamp(72px, 7vw, 100px);
+  background: #fafaf7;
+}
+.homepage #popular-places > .container { width: min(1280px, calc(100% - 64px)); }
+.homepage #popular-places .ht-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 38px; }
+.homepage #popular-places .ht-section-heading > div { max-width: 780px; }
+.homepage #popular-places .ht-section-heading .ht-kicker { color: #394ba8; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+.homepage #popular-places .ht-section-heading h2 { max-width: 780px; margin: 9px 0 13px; color: #0b2050; font-family: var(--font-display, "Segoe UI", Arial, sans-serif); font-size: clamp(40px, 3.8vw, 52px); font-weight: 800; line-height: 1.07; letter-spacing: -.04em; }
+.homepage #popular-places .ht-section-heading p:not(.ht-kicker) { max-width: 630px; margin: 0; color: #536079; font-size: 16px; line-height: 1.6; }
+.homepage #popular-places .ht-section-heading > a { flex: none; margin-bottom: 5px; color: #0b2050; border-color: #d6b755; font-weight: 700; }
+.homepage #popular-places .ht-neighbourhood-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 18px; height: 470px; overflow: visible; padding: 0; }
+.homepage #popular-places .ht-neighbourhood { position: relative; isolation: isolate; display: flex; align-items: end; min-width: 0; min-height: 0; overflow: hidden; padding: 24px; border: 0; border-radius: 15px; background: #172a51; color: #fff; text-decoration: none; transform: none; box-shadow: none; }
+.homepage #popular-places .ht-neighbourhood-featured { grid-row: 1 / 3; grid-column: 1; }
+.homepage #popular-places .ht-neighbourhood picture { position: absolute; inset: 0; z-index: -2; display: block; }
+.homepage #popular-places .ht-neighbourhood img { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 450ms cubic-bezier(.22,1,.36,1); }
+.homepage #popular-places .ht-neighbourhood picture img { z-index: auto; }
+.homepage #popular-places .ht-neighbourhood::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,21,47,.02) 0%, rgba(7,21,47,.11) 32%, rgba(7,21,47,.48) 68%, rgba(7,21,47,.88) 100%); transition: background-color 350ms ease; }
+.homepage #popular-places .ht-neighbourhood:hover img { transform: scale(1.04); }
+.homepage #popular-places .ht-neighbourhood:hover::after { background-color: #07152f18; }
+.homepage #popular-places .ht-neighbourhood-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: start; gap: 7px; min-width: 0; max-width: 100%; margin: 0; padding-right: 48px; color: #fff; }
+.homepage #popular-places .ht-neighbourhood-copy small { color: #f2d455; font-size: 11px; font-weight: 800; line-height: 1.3; letter-spacing: .13em; }
+.homepage #popular-places .ht-neighbourhood-copy strong { color: #fff; font-family: var(--font-display, "Segoe UI", Arial, sans-serif); font-size: clamp(25px, 2.15vw, 31px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; }
+.homepage #popular-places .ht-neighbourhood-featured .ht-neighbourhood-copy strong { font-size: clamp(38px, 3.45vw, 48px); }
+.homepage #popular-places .ht-neighbourhood-copy em { margin: 4px 0 0; color: #fff; font-size: 14px; font-style: normal; font-weight: 650; }
+.homepage #popular-places .ht-neighbourhood-arrow { position: absolute; right: 20px; bottom: 22px; z-index: 1; display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid #ffffffba; border-radius: 50%; color: #fff; font-size: 18px; transition: transform 350ms cubic-bezier(.22,1,.36,1), background-color 350ms ease; }
+.homepage #popular-places .ht-neighbourhood:hover .ht-neighbourhood-arrow { transform: translate(2px, -2px); background: #ffffff25; }
+.homepage #popular-places .ht-neighbourhood:focus-visible { outline: 3px solid #d6b755; outline-offset: 4px; }
+.homepage #popular-places .ht-type-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.homepage #popular-places .ht-type-shortcuts > span { flex: 1 0 auto; margin-right: 18px; color: #0b2050; font-size: 14px; font-weight: 750; }
+.homepage #popular-places .ht-type-shortcuts .property-type-card { display: inline-flex; align-items: center; justify-content: space-between; flex: none; gap: 16px; width: auto; height: 44px; min-height: 44px; padding: 9px 16px; border: 1px solid #b9c5d8; border-radius: 999px; background: #fff; color: #0b2050; font-size: 13px; font-weight: 700; line-height: 1.2; box-shadow: none; }
+.homepage #popular-places .ht-type-shortcuts .property-type-card:hover { border-color: #0b2050; background: #edf1f9; }
+.homepage #popular-places .ht-type-shortcuts .property-type-card:focus-visible, .homepage #popular-places .ht-all-neighbourhoods a:focus-visible { outline: 3px solid #d6b755; outline-offset: 3px; }
+.homepage #popular-places .ht-all-neighbourhoods { display: flex; justify-content: center; margin-top: 32px; }
+.homepage #popular-places .ht-all-neighbourhoods a { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 54px; padding: 12px 26px; border-radius: 999px; background: #0b2050; color: #fff; font-size: 14px; font-weight: 750; transition: background-color 180ms ease, transform 180ms ease; }
+.homepage #popular-places .ht-all-neighbourhoods a:hover { transform: translateY(-2px); background: #193b7a; }
+.homepage #popular-places .ht-photo-note { margin-top: 22px; color: #667085; font-size: 12px; line-height: 1.5; }
+@media (max-width: 1100px) {
+  .homepage #popular-places .ht-neighbourhood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 280px repeat(2, 215px); height: auto; }
+  .homepage #popular-places .ht-neighbourhood-featured { grid-column: 1 / -1; grid-row: 1; }
+  .homepage #popular-places .ht-neighbourhood { min-height: 0; padding: 20px; }
+  .homepage #popular-places .ht-type-shortcuts > span { flex-basis: 100%; }
+}
+@media (max-width: 700px) {
+  .homepage #popular-places { padding-block: 60px; }
+  .homepage #popular-places > .container { width: calc(100% - 36px); }
+  .homepage #popular-places .ht-section-heading { display: block; margin-bottom: 27px; }
+  .homepage #popular-places .ht-section-heading h2 { font-size: clamp(34px, 8.3vw, 42px); }
+  .homepage #popular-places .ht-section-heading p:not(.ht-kicker) { font-size: 15px; }
+  .homepage #popular-places .ht-section-heading > a { display: inline-flex; margin-top: 16px; }
+  .homepage #popular-places .ht-neighbourhood-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; height: auto; overflow: visible; }
+  .homepage #popular-places .ht-neighbourhood, .homepage #popular-places .ht-neighbourhood-featured { grid-column: 1; grid-row: auto; min-height: 260px; padding: 20px; }
+  .homepage #popular-places .ht-neighbourhood-featured { min-height: 315px; }
+  .homepage #popular-places .ht-neighbourhood-copy strong { font-size: 30px; }
+  .homepage #popular-places .ht-neighbourhood-featured .ht-neighbourhood-copy strong { font-size: 39px; }
+  .homepage #popular-places .ht-neighbourhood-arrow { right: 18px; bottom: 20px; }
+  .homepage #popular-places .ht-type-shortcuts { gap: 9px; margin-top: 26px; }
+  .homepage #popular-places .ht-type-shortcuts > span { margin-bottom: 3px; }
+  .homepage #popular-places .ht-type-shortcuts .property-type-card { flex: 1 1 calc(50% - 9px); min-width: 0; padding-inline: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homepage #popular-places .ht-neighbourhood img,
+  .homepage #popular-places .ht-neighbourhood-arrow,
+  .homepage #popular-places .ht-all-neighbourhoods a { transition: none; }
+}

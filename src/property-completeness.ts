@@ -30,7 +30,10 @@ export interface CompletenessResult {
   warnings: string[];
 }
 
-export function validateListingCompleteness(listing: CompletenessListing): CompletenessResult {
+export function validateListingCompleteness(
+  listing: CompletenessListing,
+  options: { recommendMapAndVerification?: boolean } = {},
+): CompletenessResult {
   const missing: string[] = [];
   const warnings: string[] = [];
   const text = (value: string | null | undefined) => Boolean(value?.trim());
@@ -45,24 +48,27 @@ export function validateListingCompleteness(listing: CompletenessListing): Compl
   if (!text(listing.property_type?.name) && !text(listing.property_type?.slug)) missing.push('Property type');
   if (!priceProvided) missing.push('Price or price-on-request flag');
   if (listing.price !== null && !text(listing.currency)) missing.push('Currency');
-  if (!text(listing.location?.name) || (!text(listing.address) && !listing.location?.name?.includes(','))) missing.push('City and area');
+  if (!text(listing.location?.name)) missing.push('Location');
   if (!validPrimary) missing.push('At least 1 valid image');
   const description = (listing.description || listing.summary || '').trim();
-  if (description.length < 50) missing.push('Description of at least 50 characters');
+  if (description.length < 20) missing.push('Description of at least 20 characters');
   if (!text(listing.agent?.phone) && !text(listing.agent?.email)) missing.push('Contact route');
 
   const images = listing.images?.filter(image =>
     text(image.storage_path) && !image.storage_path?.includes('..') && !image.storage_path?.includes('\\'),
   ) ?? [];
   if (images.length < 8) warnings.push('Fewer than 8 images');
-  if (listing.latitude === null || listing.longitude === null || listing.latitude === undefined || listing.longitude === undefined) {
-    warnings.push('No map coordinates');
+  if (options.recommendMapAndVerification !== false) {
+    if (listing.latitude === null || listing.longitude === null || listing.latitude === undefined || listing.longitude === undefined) {
+      warnings.push('No map coordinates');
+    }
+    if (!listing.verification_status || listing.verification_status === 'unverified') warnings.push('No verification level');
   }
-  if (!listing.verification_status || listing.verification_status === 'unverified') warnings.push('No verification level');
-  if (!listing.verification_level) warnings.push('No title status');
 
-  const requiredCount = 8;
-  const score = Math.round(((requiredCount - missing.length) / requiredCount) * 100);
+  const requiredCount = 10;
+  const recommendedCount = options.recommendMapAndVerification === false ? 1 : 3;
+  const score = Math.round(((requiredCount + recommendedCount - missing.length - warnings.length) /
+    (requiredCount + recommendedCount)) * 100);
   return {
     publishable: missing.length === 0,
     score: Math.max(0, Math.min(100, score)),
@@ -83,7 +89,7 @@ export function hasValidPrimaryPhoto(images: PropertyPhotoRecord[] | null | unde
 /** Public browsing can use a known city, Hilltop's company enquiry route and
  * an honest missing-photo state. Authoring/publication requirements stay strict. */
 export function canDisplayPublishedProperty(listing: CompletenessListing): boolean {
-  const supportedFallbacks = new Set(['City and area', 'Contact route', 'At least 1 valid image']);
+  const supportedFallbacks = new Set(['Contact route', 'At least 1 valid image']);
   return Boolean(listing.location?.name?.trim()) &&
     validateListingCompleteness(listing).missing.every(field => supportedFallbacks.has(field));
 }

@@ -1,9 +1,33 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Sign out | Hilltop Properties Zambia</title><link rel="stylesheet" href="/styles.css"/><link rel="stylesheet" href="/auth.css"/><script type="module" src="/src/auth-pages.ts"></script><link rel="icon" href="/favicon.svg"/></head>
-<body class="auth-body" data-auth-page="sign-out">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <title>Sign out | Hilltop Properties Zambia</title>
+  <link rel="stylesheet" href="/styles.css"/>
+  <link rel="stylesheet" href="/auth.css"/>
+
+  <script type="module" src="/src/auth-pages.ts"></script>
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261211"/><link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261211"/><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261211"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261211"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261211"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261211"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261211"/></head>
+<body class="auth-body auth-split" data-auth-page="sign-out">
   <header class="auth-header"><div class="container"><a class="auth-official-brand" href="/" aria-label="Hilltop Properties Zambia home"><img src="/assets/brand/hilltop-logo.png" alt="Hilltop Properties Zambia"/></a><a class="auth-home-link" href="/">Return home</a></div></header>
-  <main class="auth-main"><div class="auth-layout auth-signout-layout"><aside class="auth-editorial"><div class="auth-photo-stage"><img class="auth-photo-slide is-active" src="/assets/hero-villa.webp" alt="Illustrative contemporary residential architecture"/></div><div class="auth-editorial-content"><p class="auth-editorial-label">YOUR COMFORT IS OUR PRIORITY</p><h2>Come back whenever you are ready.</h2><p>Your saved properties, searches and account activity remain connected to your Hilltop account.</p></div></aside><section class="auth-card"><p class="eyebrow">Secure session</p><h1>Sign out?</h1><p class="auth-description">Confirm to end this browser session securely. Opening this page has not signed you out.</p><form class="auth-form" data-auth-form><button class="button button-yellow auth-submit" type="submit">Confirm sign out</button><a class="button button-dark auth-stay-signed-in" id="signout-cancel" href="/account.html">Stay signed in</a></form><p class="auth-status" role="status" aria-live="polite"></p><p class="auth-security-note">After successful sign-out, you will return to the Hilltop homepage.</p></section></div></main>
-  <footer class="auth-footer">© 2026 Hilltop Properties Zambia · <a href="/resources.html#privacy">Privacy</a></footer>
+  <main class="auth-main">
+    <div class="auth-layout">
+      <section class="auth-editorial" aria-label="Hilltop properties in Zambia">
+        <div class="auth-photo-stage" aria-hidden="true"><img class="auth-photo-slide is-active" src="/assets/hero-villa.webp" alt="" fetchpriority="high"/></div>
+        <div class="auth-editorial-content"><p class="auth-editorial-label">YOUR COMFORT IS OUR PRIORITY</p><h2>Come back whenever you are ready.</h2><p>Your saved properties, searches and account activity remain connected to your Hilltop account.</p></div>
+      </section>
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <span class="auth-signout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3M10 17l5-5-5-5M15 12H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p class="eyebrow">SECURE SESSION</p><h1 id="auth-heading">Sign out?</h1>
+        <p class="auth-description">Confirm to end this browser session securely. Opening this page has not signed you out.</p>
+        <form class="auth-form" data-auth-form><button class="button button-yellow auth-submit" type="submit">Confirm sign out</button><a class="button auth-stay-signed-in" id="signout-cancel" href="/account.html">Stay signed in</a></form>
+        <p class="auth-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="auth-security-note">After successful sign-out, you will return to the Hilltop homepage.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="auth-footer"><span>&copy; <span data-auth-year>2026</span> Hilltop Properties Zambia</span><a href="/resources.html#privacy">Privacy</a></footer>
 </body>
 </html>

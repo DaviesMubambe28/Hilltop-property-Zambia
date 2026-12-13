@@ -4,7 +4,7 @@ export interface DataFailureResult {
 }
 
 export function reportDataFailure(operation: string, result: DataFailureResult): void {
-  if (!result.error) return;
+  if (!import.meta.env.DEV || !result.error) return;
   console.warn('[Hilltop data]', {
     operation,
     status: result.status ?? null,

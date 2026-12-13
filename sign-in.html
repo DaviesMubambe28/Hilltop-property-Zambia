@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/>
   <title>Sign in | Hilltop Properties Zambia</title>
-  <link rel="preload" as="font" href="/assets/fonts/source-serif-4-regular.woff2" type="font/woff2" crossorigin/>
+  <link rel="preload" as="image" href="/assets/hero-villa.webp" fetchpriority="high" media="(min-width: 801px)"/>
   <link rel="stylesheet" href="/styles.css"/>
   <link rel="stylesheet" href="/auth.css"/>
-  <link rel="icon" href="/favicon.svg"/>
+
   <script type="module" src="/src/auth-pages.ts"></script>
   <script type="module" src="/src/auth-slideshow.ts"></script>
-</head>
-<body class="auth-body" data-auth-page="sign-in">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261211"/><link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261211"/><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261211"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261211"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261211"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261211"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261211"/></head>
+<body class="auth-body auth-split" data-auth-page="sign-in">
   <header class="auth-header">
     <div class="container">
       <a class="brand auth-official-brand" href="/" aria-label="Hilltop Properties Zambia home">
@@ -49,10 +49,10 @@
         <noscript><p>Please enable JavaScript to sign in securely.</p></noscript>
         <form class="auth-form" data-auth-form method="post" hidden>
           <label for="sign-in-email">Email address</label>
-          <input id="sign-in-email" name="email" type="email" autocomplete="email" required/>
+          <input id="sign-in-email" name="email" type="email" autocomplete="email" placeholder="Enter your email address" required/>
           <label for="sign-in-password">Password</label>
           <div class="password-field">
-            <input id="sign-in-password" name="password" type="password" autocomplete="current-password" required/>
+            <input id="sign-in-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required/>
             <button type="button" data-toggle-password="sign-in-password" aria-pressed="false" aria-label="Show characters">Show</button>
           </div>
           <div class="auth-form-assistance"><a href="/forgot-password.html">Forgot your password?</a></div>
@@ -66,6 +66,6 @@
       </section>
     </div>
   </main>
-  <footer class="auth-footer"><span>© 2026 Hilltop Properties Zambia</span><a href="/resources.html#privacy">Privacy</a></footer>
+  <footer class="auth-footer"><span>&copy; <span data-auth-year>2026</span> Hilltop Properties Zambia</span><a href="/resources.html#privacy">Privacy</a></footer>
 </body>
 </html>

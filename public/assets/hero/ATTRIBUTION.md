@@ -1,5 +1,15 @@
 # Hilltop Hero Photography
 
+## Hero video
+
+Outdoor patio footage: Alef Morais, https://www.pexels.com/video/modern-luxury-home-with-outdoor-patio-40807487/
+
+Modern interior footage: Alef Morais, https://www.pexels.com/video/modern-luxury-home-interior-with-open-space-40807458/
+
+Licence: https://www.pexels.com/license/
+
+The two silent, optimized MP4 files in this directory are edited from the original downloads in `work/hero-source/`. They are editorial imagery and do not depict current Hilltop listings.
+
 ## Family residence
 
 Photographer: Alexander F Ungerer

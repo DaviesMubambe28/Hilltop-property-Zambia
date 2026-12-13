@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/>
   <title>Create account | Hilltop Properties Zambia</title>
+  <link rel="preload" as="image" href="/assets/hero-villa.webp" fetchpriority="high" media="(min-width: 801px)"/>
   <link rel="stylesheet" href="/styles.css"/>
   <link rel="stylesheet" href="/auth.css"/>
-  <link rel="icon" href="/favicon.svg"/>
+
   <script type="module" src="/src/auth-pages.ts"></script>
   <script type="module" src="/src/auth-slideshow.ts"></script>
-</head>
-<body class="auth-body" data-auth-page="sign-up">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261211"/><link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261211"/><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261211"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261211"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261211"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261211"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261211"/></head>
+<body class="auth-body auth-split" data-auth-page="sign-up">
   <header class="auth-header">
     <div class="container">
       <a class="brand auth-official-brand" href="/" aria-label="Hilltop Properties Zambia home"><img src="/assets/brand/hilltop-logo.png" alt="Hilltop Properties Zambia"/></a>
@@ -46,18 +47,18 @@
         <noscript><p>Please enable JavaScript to create an account.</p></noscript>
         <form class="auth-form" data-auth-form method="post" hidden>
           <label for="signup-name">Full name</label>
-          <input id="signup-name" name="full_name" autocomplete="name" minlength="2" maxlength="120" required/>
+          <input id="signup-name" name="full_name" autocomplete="name" placeholder="Your full name" minlength="2" maxlength="120" required/>
           <label for="signup-email">Email address</label>
-          <input id="signup-email" name="email" type="email" autocomplete="email" required/>
+          <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="Enter your email address" required/>
           <label for="sign-up-password">Password</label>
           <div class="password-field">
-            <input id="sign-up-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-requirements" required/>
+            <input id="sign-up-password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" aria-describedby="password-requirements" required/>
             <button type="button" data-toggle-password="sign-up-password" aria-pressed="false" aria-label="Reveal characters">Show</button>
           </div>
           <p class="auth-field-hint" id="password-requirements">Use at least 8 characters and choose a unique password.</p>
           <label for="signup-confirm-password">Confirm password</label>
           <div class="password-field">
-            <input id="signup-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required/>
+            <input id="signup-confirm-password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Confirm your password" minlength="8" required/>
             <button type="button" data-toggle-password="signup-confirm-password" aria-pressed="false" aria-label="Reveal confirmation characters">Show</button>
           </div>
           <label class="consent">
@@ -71,6 +72,6 @@
       </section>
     </div>
   </main>
-  <footer class="auth-footer"><span>© 2026 Hilltop Properties Zambia</span><a href="/resources.html#privacy">Privacy</a></footer>
+  <footer class="auth-footer"><span>&copy; <span data-auth-year>2026</span> Hilltop Properties Zambia</span><a href="/resources.html#privacy">Privacy</a></footer>
 </body>
 </html>

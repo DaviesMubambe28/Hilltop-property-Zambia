@@ -4,9 +4,16 @@ import { persistedSearchFilters, samePersistedSearch, savedSearchName, SearchAle
 import { currentProfile } from './auth';
 import { dataFailureMessage, reportDataFailure } from '../data-errors';
 import { canDisplayPublishedProperty } from '../property-completeness';
+import { HOMEPAGE_COLLECTION_LIMIT, LAND_FARM_SLUGS } from '../homepage-collection';
 
-const select = `id,reference,slug,title,summary,description,listing_type,price,price_period,currency,bedrooms,bathrooms,land_size,land_unit,floor_size,furnished_status,condition,verification_status,is_available,latitude,longitude,address,is_featured,show_on_homepage,published_at,updated_at,
-  location:locations(name,slug),property_type:property_types(name,slug),agent:agents(name,phone,email),images:property_images(storage_path,alt_text,is_primary,position),amenities:property_amenities(amenity:amenities(name,slug))`;
+// Exact property coordinates and street addresses must never enter a public response.
+// Location coordinates are shared neighbourhood points, subject to staging signoff.
+const select = `id,reference,slug,title,summary,description,listing_type,price,price_period,currency,bedrooms,bathrooms,parking_spaces,land_size,land_unit,floor_size,furnished_status,condition,verification_status,is_available,is_featured,show_on_homepage,published_at,updated_at,
+  location:locations(name,slug,latitude,longitude),property_type:property_types(name,slug),agent:agents(name,title,phone,email,photo_path,public_card_visible),images:property_images(storage_path,alt_text,is_primary,position),amenities:property_amenities(amenity:amenities(name,slug))`;
+
+function hidePrivateAgent(property: Property): Property {
+  return property.agent?.public_card_visible === false ? { ...property, agent: null } : property;
+}
 
 export async function listProperties(filters: SearchFilters): Promise<{ data: Property[]; total: number }> {
   if (filters.invalidCurrency) throw new Error('Choose a supported currency: ZMW or USD.');
@@ -14,7 +21,9 @@ export async function listProperties(filters: SearchFilters): Promise<{ data: Pr
   if (filters.invalidPriceRange) throw new Error('Minimum price cannot exceed maximum price.');
   const client = requireSupabase();
   let propertyTypeId = filters.propertyTypeId;
-  if (!propertyTypeId && filters.propertyTypeSlug) {
+  const landFarmTypeIdsForSearch = filters.propertyTypeSlug === 'land-farms' ? await landFarmTypeIds() : null;
+  if (landFarmTypeIdsForSearch && !landFarmTypeIdsForSearch.length) return { data: [], total: 0 };
+  if (!propertyTypeId && filters.propertyTypeSlug && !landFarmTypeIdsForSearch) {
     const typeResult = await client.from('property_types').select('id').eq('slug', filters.propertyTypeSlug).maybeSingle();
     if (typeResult.error) {
       reportDataFailure('property category', typeResult);
@@ -26,10 +35,11 @@ export async function listProperties(filters: SearchFilters): Promise<{ data: Pr
   const offset = (filters.page - 1) * filters.pageSize;
   const hasPriceOperation = filters.minPrice !== undefined || filters.maxPrice !== undefined
     || filters.sort === 'priceAsc' || filters.sort === 'priceDesc';
-  const matched = await client.rpc('search_property_ids_v2', {
+  const matched = await client.rpc('search_property_ids_v3', {
     p_query: filters.query ?? null, p_location_id: filters.locationId ?? null, p_province: filters.province ?? null,
     p_city_id: filters.cityId ?? null, p_neighborhood_id: filters.neighborhoodId ?? null,
-    p_property_type_id: propertyTypeId ?? null, p_listing_type: filters.listingType ?? null,
+    p_property_type_id: propertyTypeId ?? null, p_property_type_ids: landFarmTypeIdsForSearch,
+    p_listing_type: filters.listingType ?? null,
     p_currency: filters.currency ?? (hasPriceOperation ? 'ZMW' : null), p_min_price: filters.minPrice ?? null, p_max_price: filters.maxPrice ?? null,
     p_bedrooms: filters.bedrooms ?? null, p_bathrooms: filters.bathrooms ?? null,
     p_min_land_size_sqm: filters.minLandSize ?? null, p_min_floor_size: filters.minFloorSize ?? null,
@@ -50,12 +60,21 @@ export async function listProperties(filters: SearchFilters): Promise<{ data: Pr
     reportDataFailure('catalogue properties', result);
     throw new Error(dataFailureMessage('catalogue properties', result));
   }
-  const propertyRows = ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty);
+  const propertyRows = ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent);
   const byId = new Map(propertyRows.map((property) => [property.id, property]));
   return { data: ids.map((id) => byId.get(id)).filter((property): property is Property => Boolean(property)), total: Number(rows[0].total_count) };
 }
 
-export async function listFeaturedProperties(): Promise<Property[]> {
+async function landFarmTypeIds(): Promise<string[]> {
+  const result = await requireSupabase().from('property_types').select('id').in('slug', [...LAND_FARM_SLUGS]);
+  if (result.error) {
+    reportDataFailure('land and farm categories', result);
+    throw new Error(dataFailureMessage('land and farm categories', result));
+  }
+  return (result.data ?? []).map(type => type.id);
+}
+
+export async function listFeaturedProperties(limit = HOMEPAGE_COLLECTION_LIMIT): Promise<Property[]> {
   const client = requireSupabase();
   const result = await client
     .from('properties')
@@ -64,12 +83,30 @@ export async function listFeaturedProperties(): Promise<Property[]> {
     .eq('is_available', true)
     .eq('is_featured', true)
     .order('slug', { ascending: true })
-    .limit(8);
+    .limit(limit * 3);
   if (result.error) {
     reportDataFailure('featured properties', result);
     throw new Error(dataFailureMessage('featured properties', result));
   }
-  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty);
+  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent).slice(0, limit);
+}
+
+/** Query the whole land and farm taxonomy before limiting, so neither type crowds out the other. */
+export async function listLandFarmProperties(limit = HOMEPAGE_COLLECTION_LIMIT): Promise<Property[]> {
+  const client = requireSupabase();
+  const ids = await landFarmTypeIds();
+  if (!ids.length) return [];
+  const result = await client.from('properties').select(select)
+    .eq('status', 'published').eq('is_available', true)
+    .in('property_type_id', ids)
+    .order('published_at', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(limit * 3);
+  if (result.error) {
+    reportDataFailure('land and farm properties', result);
+    throw new Error(dataFailureMessage('land and farm properties', result));
+  }
+  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent).slice(0, limit);
 }
 
 export async function listMainHomepageProperties(limit = 6): Promise<Property[]> {
@@ -87,7 +124,7 @@ export async function listMainHomepageProperties(limit = 6): Promise<Property[]>
     reportDataFailure('main homepage properties', result);
     throw new Error(dataFailureMessage('main homepage properties', result));
   }
-  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty);
+  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent);
 }
 
 export function listLocations() {
@@ -147,7 +184,7 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
   const result = await requireSupabase().from('properties').select(select).eq('slug', slug).eq('status', 'published').eq('is_available', true).maybeSingle();
   if (result.error) throw new Error(result.error.message);
   const property = result.data as unknown as Property | null;
-  return property && canDisplayPublishedProperty(property) ? property : null;
+  return property && canDisplayPublishedProperty(property) ? hidePrivateAgent(property) : null;
 }
 
 export async function listSimilarProperties(property: Property): Promise<Property[]> {
@@ -156,14 +193,14 @@ export async function listSimilarProperties(property: Property): Promise<Propert
   if (property.property_type?.slug) query = query.eq('property_type.slug', property.property_type.slug);
   const result = await query.limit(3);
   if (result.error) throw new Error(result.error.message);
-  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty);
+  return ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent);
 }
 
 export async function getPropertiesBySlugs(slugs: string[]): Promise<Property[]> {
   if (!slugs.length) return [];
   const result = await requireSupabase().from('properties').select(select).in('slug', slugs).eq('status', 'published').eq('is_available', true);
   if (result.error) throw new Error(result.error.message);
-  const rows = ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty);
+  const rows = ((result.data ?? []) as unknown as Property[]).filter(canDisplayPublishedProperty).map(hidePrivateAgent);
   const bySlug = new Map(rows.map((property) => [property.slug, property]));
   return slugs.map((slug) => bySlug.get(slug)).filter((property): property is Property => Boolean(property));
 }

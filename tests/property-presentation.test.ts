@@ -110,7 +110,8 @@ it('does not invent agents, portraits or a featured label for incomplete listing
   expect(card).toContain('Hilltop Properties');
   expect(card).toContain('Price on request');
   expect(card).not.toContain('data-request-price=');
-  expect(card).not.toContain('hp-reference-avatar');
+  expect(card).toContain('>HP</span>');
+  expect(card).toContain('/contact.html?property=');
   expect(card).not.toContain('hp-reference-featured');
   expect(card).toContain('House image unavailable');
   expect(card).not.toContain('Not yet available');
@@ -120,4 +121,27 @@ it('escapes agent names before inserting them in property cards', () => {
   const card = renderPropertyCard({ ...demoProperty, agent: { name: '<script>alert(1)</script>', phone: null, email: null } });
   expect(card).not.toContain('<script>');
   expect(card).toContain('&lt;script&gt;');
+});
+
+it('uses the Hilltop enquiry fallback when the assigned agent is not public', () => {
+  const card = renderPropertyCard({ ...demoProperty, agent: {
+    name: 'Private Agent', phone: '+260979972019', email: 'private@example.invalid',
+    public_card_visible: false,
+  } });
+  expect(card).not.toContain('Private Agent');
+  expect(card).not.toContain('private@example.invalid');
+  expect(card).toContain('Hilltop Properties');
+  expect(card).toContain('/contact.html?property=');
+});
+
+it('shows a published assigned agent photograph beside the agent name', () => {
+  const photoPath = 'avatars/20000000-0000-4000-8000-000000000005/30000000-0000-4000-8000-000000000005.webp';
+  const card = renderPropertyCard({ ...demoProperty, agent: {
+    name: 'Mwamba Chanda', title: 'Property Consultant', phone: '+260979972019', email: null,
+    photo_path: photoPath, public_card_visible: true,
+  } });
+  expect(card).toContain(`data-agent-photo="${photoPath}"`);
+  expect(card).toContain('<strong>Mwamba Chanda</strong>');
+  expect(card).toContain('Property Consultant');
+  expect(card).not.toContain('Hilltop Properties</strong>');
 });

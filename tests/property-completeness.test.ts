@@ -29,8 +29,14 @@ describe('property photo completeness', () => {
 
     it('allows public browsing with a known city and the company contact fallback', () => {
       const published = { ...complete, location: { name: 'Lusaka', slug: 'lusaka' }, address: null, agent: null };
-      expect(validateListingCompleteness(published).publishable).toBe(false);
+      expect(validateListingCompleteness(published).missing).toEqual(['Contact route']);
       expect(canDisplayPublishedProperty(published)).toBe(true);
+    });
+
+    it('accepts a selected city without a separate address, matching database publication', () => {
+      const listing = { ...complete, location: { name: 'Lusaka', slug: 'lusaka' }, address: null };
+      expect(validateListingCompleteness(listing).publishable).toBe(true);
+      expect(validateListingCompleteness(listing).missing).not.toContain('Location');
     });
 
     it('supports an honest missing-photo state but rejects missing identity or location', () => {
@@ -45,6 +51,24 @@ describe('property photo completeness', () => {
       expect(result.publishable).toBe(true);
       expect(result.score).toBeGreaterThanOrEqual(90);
       expect(result.warnings).toContain('Fewer than 8 images');
+    });
+
+    it('does not lower the admin posting score for optional map or verification details', () => {
+      const listing = { ...complete, images: Array.from({ length: 8 }, (_, index) => ({
+        storage_path: `property/photo-${index}.jpg`, is_primary: index === 0,
+      })), latitude: null, longitude: null, verification_status: 'unverified' };
+      const adminResult = validateListingCompleteness(listing, { recommendMapAndVerification: false });
+      expect(adminResult.publishable).toBe(true);
+      expect(adminResult.warnings).toEqual([]);
+      expect(adminResult.score).toBe(100);
+      expect(validateListingCompleteness(listing).warnings).toEqual(['No map coordinates', 'No verification level']);
+    });
+
+    it('uses the database publication description threshold and a real agent contact route', () => {
+      const listing = { ...complete, description: 'Short description.' };
+      expect(validateListingCompleteness(listing).missing).toContain('Description of at least 20 characters');
+      expect(validateListingCompleteness({ ...listing, description: 'A useful description of this home.' }).missing).not.toContain('Description of at least 20 characters');
+      expect(validateListingCompleteness({ ...complete, agent: { name: 'Agent', phone: null, email: null } }).missing).toContain('Contact route');
     });
 
     it('blocks missing required fields and allows explicit price on request', () => {
@@ -62,9 +86,9 @@ describe('property photo completeness', () => {
       expect(result.missing).toEqual(expect.arrayContaining([
         'Title',
         'Reference ID',
-        'City and area',
+        'Location',
         'At least 1 valid image',
-        'Description of at least 50 characters',
+        'Description of at least 20 characters',
         'Contact route',
       ]));
     });
