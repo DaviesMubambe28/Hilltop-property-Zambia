@@ -22,7 +22,8 @@ if (process.argv[2] === 'health') {
   console.log('Local Auth, REST and Storage services responded.');
   process.exit(0);
 }
-if (!['smoke', 'finish-verified'].includes(process.argv[2])) throw new Error('Expected health, smoke or finish-verified');
+if (!['smoke', 'claim-verified', 'finish-verified'].includes(process.argv[2]))
+  throw new Error('Expected health, smoke, claim-verified or finish-verified');
 
 const serviceKey = process.env.SERVICE_ROLE_KEY;
 const anonKey = process.env.ANON_KEY;
@@ -30,24 +31,29 @@ assert.ok(serviceKey && anonKey && serviceKey !== anonKey, 'Local service keys a
 const service = createClient(origin, serviceKey, { auth: { persistSession: false } });
 const anon = createClient(origin, anonKey, { auth: { persistSession: false } });
 const sessionClient = createClient(origin, anonKey, { auth: { persistSession: false } });
-if (process.argv[2] === 'finish-verified') {
+if (['claim-verified', 'finish-verified'].includes(process.argv[2])) {
   assert.ok(process.env.RUNNER_TEMP);
+  assert.match(process.env.HILLTOP_RELEASE_TOKEN ?? '', /^[0-9a-f-]{36}$/i);
   const statePath = `${process.env.RUNNER_TEMP}/hilltop-ci-pending.json`;
   const state = JSON.parse(await readFile(statePath, 'utf8'));
+  if (process.argv[2] === 'claim-verified') {
+    const claimed = await service.rpc('release_claim_publications', {
+      p_ids: [state.requestId], p_token: process.env.HILLTOP_RELEASE_TOKEN
+    });
+    assert.ifError(claimed.error);
+    assert.equal(claimed.data, 1);
+    console.log('Pending synthetic publication claimed for the isolated release build.');
+    process.exit(0);
+  }
   const manifest = JSON.parse(await readFile('dist/inventory-manifest.json', 'utf8'));
   assert.match(manifest.fingerprint, /^[a-f0-9]{64}$/);
   const pending = await service.from('property_publication_requests').select('state')
     .eq('id', state.requestId).single();
   assert.ifError(pending.error);
-  assert.equal(pending.data.state, 'pending');
-  const token = randomUUID();
-  const claimed = await service.rpc('release_claim_publications', {
-    p_ids: [state.requestId], p_token: token
-  });
-  assert.ifError(claimed.error);
-  assert.equal(claimed.data, 1);
+  assert.equal(pending.data.state, 'processing');
   const finished = await service.rpc('release_finish_publications', {
-    p_ids: [state.requestId], p_token: token, p_fingerprint: manifest.fingerprint
+    p_ids: [state.requestId], p_token: process.env.HILLTOP_RELEASE_TOKEN,
+    p_fingerprint: manifest.fingerprint
   });
   assert.ifError(finished.error);
   assert.equal(finished.data, 1);
