@@ -130,6 +130,7 @@ jobs:
           docker exec "$container" pg_dump -U postgres -d postgres --format=custom --schema=public --schema=auth --schema=storage --schema=extensions --file=/tmp/hilltop-ci-backup.dump
           docker exec "$container" test -s /tmp/hilltop-ci-backup.dump
           docker exec "$container" createdb -U postgres hilltop_recovery_ci
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qAtc 'drop schema public cascade' > /dev/null
           # pg_cron is restricted to the local stack's postgres database.
           docker exec "$container" pg_restore --list /tmp/hilltop-ci-backup.dump > "$RUNNER_TEMP/hilltop-ci-restore.list"
           sed -i '/ EXTENSION - pg_cron /d; / COMMENT - EXTENSION pg_cron /d' "$RUNNER_TEMP/hilltop-ci-restore.list"
