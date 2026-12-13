@@ -25,6 +25,8 @@ for (const directory of ['migrations','tests']) {
         // migration. Recreate its documented hosted preconditions locally so
         // migration 013 can retain and exercise every original preflight guard.
         sql=`begin;
+create extension if not exists pg_cron with schema extensions;
+create extension if not exists pg_net with schema extensions;
 update storage.buckets set public=false where id='property-media';
 revoke insert,update,delete,truncate on public.properties from public,anon,authenticated;
 revoke insert(title),update(title) on public.properties from authenticated;
