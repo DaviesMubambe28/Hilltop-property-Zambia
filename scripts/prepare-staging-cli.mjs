@@ -30,6 +30,7 @@ create extension if not exists pg_net with schema extensions;
 update storage.buckets set public=false where id='property-media';
 revoke insert,update,delete,truncate on public.properties from public,anon,authenticated;
 revoke insert(title),update(title) on public.properties from authenticated;
+revoke select on public.property_ownerships from public,anon,authenticated;
 drop function if exists public.finalize_property_draft(uuid,timestamptz,uuid[],jsonb,boolean);
 do $$ begin
   if not exists(select 1 from storage.buckets where id='property-media' and not public)
