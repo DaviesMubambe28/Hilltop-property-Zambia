@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 
 const ref=process.argv[2];
@@ -29,6 +29,7 @@ for (const directory of ['migrations','tests']) {
   }
 }
 await copyFile(join(source,'config.toml'),join(root,'config.toml'));
+if (ciLocal) await cp(join(source,'functions'),join(root,'functions'),{recursive:true});
 if (ciLocal) {
   const config=(await readFile(join(root,'config.toml'),'utf8'))
     .replace('project_id = "hilltop-properties"','project_id = "hilltop-ci-local"');
