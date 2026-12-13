@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { randomUUID, createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const origin = 'http://127.0.0.1:54321';
@@ -163,3 +163,22 @@ assert.ifError(retired.error);
 assert.equal(retired.data.status, 'sold');
 assert.equal(retired.data.is_available, false);
 console.log('Real local publication approval, claim, failure, retry, finalize, update and retirement passed.');
+
+// Rehearse a Storage object restore using only the synthetic object and runner disk.
+const backupPath = `${process.env.RUNNER_TEMP}/hilltop-ci-photo-backup.jpg`;
+assert.ok(process.env.RUNNER_TEMP);
+const digest = data => createHash('sha256').update(data).digest('hex');
+await writeFile(backupPath, photo);
+try {
+  const removed = await service.storage.from('property-media').remove([storagePath]);
+  assert.ifError(removed.error);
+  const restored = await service.storage.from('property-media').upload(storagePath,
+    await readFile(backupPath), { contentType: 'image/jpeg', upsert: false });
+  assert.ifError(restored.error);
+  const roundtrip = await service.storage.from('property-media').download(storagePath);
+  assert.ifError(roundtrip.error);
+  assert.equal(digest(Buffer.from(await roundtrip.data.arrayBuffer())), digest(photo));
+  console.log('Synthetic Storage photograph backup and recovery passed.');
+} finally {
+  await unlink(backupPath);
+}

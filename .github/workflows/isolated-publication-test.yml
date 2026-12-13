@@ -118,15 +118,23 @@ jobs:
           npx --yes firebase-tools@14 emulators:exec --only hosting --project demo-hilltop-ci --config firebase.ci.json 'node scripts/verify-ci-hosting.mjs'
       - name: Temporary database backup rehearsal
         run: |
-          supabase db dump --workdir .staging-cli/ci-local -f "$RUNNER_TEMP/hilltop-ci-schema.sql" > /dev/null
-          supabase db dump --workdir .staging-cli/ci-local --data-only -f "$RUNNER_TEMP/hilltop-ci-data.sql" > /dev/null
-          test -s "$RUNNER_TEMP/hilltop-ci-schema.sql"
-          test -s "$RUNNER_TEMP/hilltop-ci-data.sql"
-          echo 'Temporary schema and data exports created; no hosted backup was attempted.'
+          container="$(docker ps --filter 'name=^/supabase_db_hilltop-ci-local$' --format '{{.Names}}')"
+          test "$container" = 'supabase_db_hilltop-ci-local'
+          docker exec "$container" pg_dump -U postgres -d postgres --format=custom --file=/tmp/hilltop-ci-backup.dump
+          docker exec "$container" test -s /tmp/hilltop-ci-backup.dump
+          docker exec "$container" createdb -U postgres hilltop_recovery_ci
+          docker exec "$container" pg_restore -U postgres --exit-on-error --no-owner --no-acl -d hilltop_recovery_ci /tmp/hilltop-ci-backup.dump
+          original="$(docker exec "$container" psql -U postgres -d postgres -Atc "select count(*) from public.properties where reference like 'CI-PLOT-%'")"
+          recovered="$(docker exec "$container" psql -U postgres -d hilltop_recovery_ci -Atc "select count(*) from public.properties where reference like 'CI-PLOT-%'")"
+          test "$original" -ge 1
+          test "$original" = "$recovered"
+          docker exec "$container" dropdb -U postgres hilltop_recovery_ci
+          docker exec "$container" rm -f /tmp/hilltop-ci-backup.dump
+          echo 'Temporary database backup restored to a separate local database; synthetic property counts match.'
       - name: Enforce database test result
         run: test '${{ steps.dbtests.outcome }}' = 'success'
       - name: Destroy temporary stack and backup files
         if: always()
         run: |
           supabase stop --workdir .staging-cli/ci-local --no-backup > /dev/null 2>&1 || true
-          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-schema.sql" "$RUNNER_TEMP/hilltop-ci-data.sql"
+          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg"
