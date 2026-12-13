@@ -22,7 +22,7 @@ if (process.argv[2] === 'health') {
   console.log('Local Auth, REST and Storage services responded.');
   process.exit(0);
 }
-if (process.argv[2] !== 'smoke') throw new Error('Expected health or smoke');
+if (!['smoke', 'finish-verified'].includes(process.argv[2])) throw new Error('Expected health, smoke or finish-verified');
 
 const serviceKey = process.env.SERVICE_ROLE_KEY;
 const anonKey = process.env.ANON_KEY;
@@ -30,6 +30,34 @@ assert.ok(serviceKey && anonKey && serviceKey !== anonKey, 'Local service keys a
 const service = createClient(origin, serviceKey, { auth: { persistSession: false } });
 const anon = createClient(origin, anonKey, { auth: { persistSession: false } });
 const sessionClient = createClient(origin, anonKey, { auth: { persistSession: false } });
+if (process.argv[2] === 'finish-verified') {
+  assert.ok(process.env.RUNNER_TEMP);
+  const statePath = `${process.env.RUNNER_TEMP}/hilltop-ci-pending.json`;
+  const state = JSON.parse(await readFile(statePath, 'utf8'));
+  const manifest = JSON.parse(await readFile('dist/inventory-manifest.json', 'utf8'));
+  assert.match(manifest.fingerprint, /^[a-f0-9]{64}$/);
+  const pending = await service.from('property_publication_requests').select('state')
+    .eq('id', state.requestId).single();
+  assert.ifError(pending.error);
+  assert.equal(pending.data.state, 'pending');
+  const token = randomUUID();
+  const claimed = await service.rpc('release_claim_publications', {
+    p_ids: [state.requestId], p_token: token
+  });
+  assert.ifError(claimed.error);
+  assert.equal(claimed.data, 1);
+  const finished = await service.rpc('release_finish_publications', {
+    p_ids: [state.requestId], p_token: token, p_fingerprint: manifest.fingerprint
+  });
+  assert.ifError(finished.error);
+  assert.equal(finished.data, 1);
+  const visible = await anon.from('properties').select('id').eq('id', state.propertyId).single();
+  assert.ifError(visible.error);
+  assert.equal(visible.data.id, state.propertyId);
+  await unlink(statePath);
+  console.log('Emulator-verified synthetic page finalized through the local publication API.');
+  process.exit(0);
+}
 const stamp = randomUUID().slice(0, 8);
 const email = `ci-admin-${stamp}@example.invalid`;
 const password = `Ci-only-${randomUUID()}!`;
@@ -182,3 +210,35 @@ try {
 } finally {
   await unlink(backupPath);
 }
+
+// Leave a separate approved listing pending until the Hosting emulator serves its release.
+const verifiedRef = `CI-VERIFY-${stamp.toUpperCase()}`;
+const verifiedSlug = `ci-verified-plot-${stamp}`;
+const verified = await sessionClient.from('properties').insert({
+  reference: verifiedRef, slug: verifiedSlug, title: '[SYNTHETIC CI] Verified release',
+  summary: 'Temporary listing verified by the Hosting emulator',
+  description: 'Synthetic data for the isolated CI release ordering test.',
+  listing_type: 'sale', status: 'draft', property_type_id: type.data.id,
+  location_id: location.data.id, agent_id: agent.data.id, price: 120000,
+  created_by: userId
+}).select('id,updated_at').single();
+assert.ifError(verified.error);
+const verifiedPath = `${verified.data.id}/front.jpg`;
+assert.ifError((await sessionClient.storage.from('property-media').upload(verifiedPath, photo,
+  { contentType: 'image/jpeg', upsert: false })).error);
+assert.ifError((await service.from('property_images').insert({ property_id: verified.data.id,
+  storage_path: verifiedPath, alt_text: 'Synthetic verified CI property photograph',
+  is_primary: true })).error);
+const verifiedDraft = await service.from('properties').select('updated_at')
+  .eq('id', verified.data.id).single();
+assert.ifError(verifiedDraft.error);
+const verifiedRequest = await rpc(sessionClient, 'admin_request_property_publication', {
+  p_property_id: verified.data.id, p_expected_updated_at: verifiedDraft.data.updated_at,
+  p_show_on_homepage: false, p_is_featured: false
+});
+assert.equal(verifiedRequest.kind, 'create');
+assert.equal((await anon.from('properties').select('id').eq('id', verified.data.id)).data.length, 0);
+await writeFile(`${process.env.RUNNER_TEMP}/hilltop-ci-pending.json`, JSON.stringify({
+  requestId: verifiedRequest.id, propertyId: verified.data.id, slug: verifiedSlug
+}));
+console.log('Second synthetic publication is pending emulator verification.');

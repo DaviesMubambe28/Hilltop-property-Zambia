@@ -25,4 +25,10 @@ assert.equal(page.status, 200);
 const html = await page.text();
 assert.ok(html.includes('[SYNTHETIC CI] Updated property'));
 assert.ok(html.includes('noindex,follow'), 'Retired property must not be indexed');
-console.log('Firebase Hosting emulator served the verified synthetic release manifest and retired page.');
+const pending = JSON.parse(await readFile(`${process.env.RUNNER_TEMP}/hilltop-ci-pending.json`, 'utf8'));
+const staged = await fetch(`http://127.0.0.1:5000/property/${pending.slug}/index.html`, {
+  signal: AbortSignal.timeout(15000), cache: 'no-store'
+});
+assert.equal(staged.status, 200);
+assert.ok((await staged.text()).includes('[SYNTHETIC CI] Verified release'));
+console.log('Firebase Hosting emulator served the release manifest, retired page and pending synthetic page.');

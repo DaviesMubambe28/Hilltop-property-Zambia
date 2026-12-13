@@ -116,6 +116,9 @@ jobs:
           npm run build
           node scripts/generate-public-property-pages.mjs
           npx --yes firebase-tools@14 emulators:exec --only hosting --project demo-hilltop-ci --config firebase.ci.json 'node scripts/verify-ci-hosting.mjs'
+          export HILLTOP_PUBLICATION_GATE='0'
+          unset VITE_SITE_URL VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY RELEASE_SUPABASE_SERVICE_ROLE_KEY HILLTOP_RELEASE_TOKEN
+          node scripts/ci-local-services.mjs finish-verified
       - name: Temporary database backup rehearsal
         run: |
           container="$(docker ps --filter 'name=^/supabase_db_hilltop-ci-local$' --format '{{.Names}}')"
@@ -142,4 +145,4 @@ jobs:
         if: always()
         run: |
           supabase stop --workdir .staging-cli/ci-local --no-backup > /dev/null 2>&1 || true
-          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg" "$RUNNER_TEMP/hilltop-ci-restore.list"
+          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg" "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-pending.json"
