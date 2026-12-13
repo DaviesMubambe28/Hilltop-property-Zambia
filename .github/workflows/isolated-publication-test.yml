@@ -42,6 +42,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.1.0
+      - run: npm ci
       - name: Prepare isolated schema and assert hosted isolation
         run: |
           node scripts/prepare-staging-cli.mjs --ci-local
@@ -67,6 +68,17 @@ jobs:
         run: |
           if ! supabase start --workdir .staging-cli/ci-local > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
             echo 'Local Supabase startup failed; startup log retained only on the ephemeral runner' >&2
+            python - <<'PY'
+          import os, re
+          path = os.path.join(os.environ['RUNNER_TEMP'], 'supabase-start.log')
+          with open(path, errors='replace') as stream:
+              for line in stream:
+                  if not re.search(r'error|failed|invalid|denied|not found|cannot|unable', line, re.I):
+                      continue
+                  if re.search(r'key|token|password|secret|jwt|postgres://|https?://', line, re.I):
+                      continue
+                  print(line[:200].rstrip())
+          PY
             exit 1
           fi
           node scripts/ci-local-services.mjs health
@@ -79,7 +91,6 @@ jobs:
         run: supabase test db --workdir .staging-cli/ci-local
       - name: Real local Auth, REST and Storage smoke test
         run: |
-          npm ci
           python -m pip install --disable-pip-version-check pillow
           python scripts/create-staging-photos.py --ci-local
           supabase status --workdir .staging-cli/ci-local -o env > "$RUNNER_TEMP/supabase-local.env"
