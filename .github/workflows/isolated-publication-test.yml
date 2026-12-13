@@ -123,7 +123,9 @@ jobs:
         run: |
           container="$(docker ps --filter 'name=^/supabase_db_hilltop-ci-local$' --format '{{.Names}}')"
           test "$container" = 'supabase_db_hilltop-ci-local'
-          docker exec "$container" pg_dump -U postgres -d postgres --format=custom --file=/tmp/hilltop-ci-backup.dump
+          # Back up the application, Auth, Storage and extension schemas; Supabase's
+          # managed realtime internals cannot be restored by the local postgres role.
+          docker exec "$container" pg_dump -U postgres -d postgres --format=custom --schema=public --schema=auth --schema=storage --schema=extensions --file=/tmp/hilltop-ci-backup.dump
           docker exec "$container" test -s /tmp/hilltop-ci-backup.dump
           docker exec "$container" createdb -U postgres hilltop_recovery_ci
           # pg_cron is restricted to the local stack's postgres database.
