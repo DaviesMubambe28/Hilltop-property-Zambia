@@ -28,10 +28,12 @@ for (const directory of ['migrations','tests']) {
 update storage.buckets set public=false where id='property-media';
 revoke insert,update,delete,truncate on public.properties from public,anon,authenticated;
 revoke insert(title),update(title) on public.properties from authenticated;
+drop function if exists public.finalize_property_draft(uuid,timestamptz,uuid[],jsonb,boolean);
 do $$ begin
   if not exists(select 1 from storage.buckets where id='property-media' and not public)
     or has_column_privilege('authenticated','public.properties','title','INSERT')
-    or has_column_privilege('authenticated','public.properties','title','UPDATE') then
+    or has_column_privilege('authenticated','public.properties','title','UPDATE')
+    or to_regprocedure('public.finalize_property_draft(uuid,timestamptz,uuid[],jsonb,boolean)') is not null then
     raise exception 'CI hosted-state fixture failed';
   end if;
 end $$;
