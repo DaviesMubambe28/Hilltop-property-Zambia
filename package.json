@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vite.config.ts",
     "ci": "npm run lint && npm run typecheck && npm test && npm run build",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/run-playwright-suite.mjs public",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
     "test:db": "supabase test db",
     "test:integration": "playwright test --config playwright.integration.config.ts"
