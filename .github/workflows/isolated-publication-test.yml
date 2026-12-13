@@ -131,9 +131,13 @@ jobs:
           docker exec "$container" test -s /tmp/hilltop-ci-backup.dump
           docker exec "$container" createdb -U postgres hilltop_recovery_ci
           docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qAtc 'drop schema public cascade' > /dev/null
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qAtc 'create schema public; create schema extensions' > /dev/null
+          docker exec "$container" psql -U postgres -d postgres -Atc "select format('create extension if not exists %I with schema %I;', e.extname, n.nspname) from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname in ('citext','btree_gist','pgcrypto') order by e.extname" > "$RUNNER_TEMP/hilltop-ci-extensions.sql"
+          docker cp "$RUNNER_TEMP/hilltop-ci-extensions.sql" "$container:/tmp/hilltop-ci-extensions.sql"
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qf /tmp/hilltop-ci-extensions.sql > /dev/null
           # pg_cron is restricted to the local stack's postgres database.
           docker exec "$container" pg_restore --list /tmp/hilltop-ci-backup.dump > "$RUNNER_TEMP/hilltop-ci-restore.list"
-          sed -i '/ EXTENSION - pg_cron /d; / COMMENT - EXTENSION pg_cron /d' "$RUNNER_TEMP/hilltop-ci-restore.list"
+          sed -i '/ SCHEMA - public /d; / SCHEMA - extensions /d; / EXTENSION - pg_cron /d; / COMMENT - EXTENSION pg_cron /d; / EXTENSION - citext /d; / COMMENT - EXTENSION citext /d; / EXTENSION - btree_gist /d; / COMMENT - EXTENSION btree_gist /d; / EXTENSION - pgcrypto /d; / COMMENT - EXTENSION pgcrypto /d' "$RUNNER_TEMP/hilltop-ci-restore.list"
           docker cp "$RUNNER_TEMP/hilltop-ci-restore.list" "$container:/tmp/hilltop-ci-restore.list"
           docker exec "$container" pg_restore -U postgres --exit-on-error --no-owner --no-acl --use-list=/tmp/hilltop-ci-restore.list -d hilltop_recovery_ci /tmp/hilltop-ci-backup.dump
           original="$(docker exec "$container" psql -U postgres -d postgres -Atc "select count(*) from public.properties where reference like 'CI-PLOT-%'")"
@@ -141,8 +145,8 @@ jobs:
           test "$original" -ge 1
           test "$original" = "$recovered"
           docker exec "$container" dropdb -U postgres hilltop_recovery_ci
-          docker exec "$container" rm -f /tmp/hilltop-ci-backup.dump
-          rm -f "$RUNNER_TEMP/hilltop-ci-restore.list"
+          docker exec "$container" rm -f /tmp/hilltop-ci-backup.dump /tmp/hilltop-ci-restore.list /tmp/hilltop-ci-extensions.sql
+          rm -f "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-extensions.sql"
           echo 'Temporary database backup restored to a separate local database; synthetic property counts match.'
       - name: Enforce database test result
         run: test '${{ steps.dbtests.outcome }}' = 'success'
@@ -150,4 +154,4 @@ jobs:
         if: always()
         run: |
           supabase stop --workdir .staging-cli/ci-local --no-backup > /dev/null 2>&1 || true
-          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg" "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-pending.json"
+          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg" "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-extensions.sql" "$RUNNER_TEMP/hilltop-ci-pending.json"
