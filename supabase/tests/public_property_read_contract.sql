@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(4);
+SELECT plan(5);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.properties'::regclass),
@@ -20,11 +20,17 @@ SELECT ok(
       AND policyname = 'properties_public_read'
       AND cmd = 'SELECT'
       AND 'anon' = ANY(roles)
-      AND qual LIKE '%status%'
-      AND qual LIKE '%review_status%'
-      AND qual LIKE '%is_available%'
+      AND qual LIKE '%property_release_visible%'
   ),
-  'anonymous read policy is restricted to published and available listings'
+  'anonymous read policy uses the staged publication visibility gate'
+);
+
+SELECT ok(
+  pg_get_functiondef('public.property_release_visible(public.properties)'::regprocedure)
+    LIKE '%review_status%' AND
+  pg_get_functiondef('public.property_release_visible(public.properties)'::regprocedure)
+    LIKE '%release_verified_at%',
+  'visibility gate checks review and release verification'
 );
 
 SELECT ok(

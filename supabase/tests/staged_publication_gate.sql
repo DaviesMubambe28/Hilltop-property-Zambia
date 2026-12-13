@@ -39,7 +39,9 @@ SET LOCAL ROLE anon;
 SELECT is((SELECT count(*)::integer FROM public.properties WHERE reference='STAGING-PLOT-001'),1,
   'anonymous public table reads preserve a verified existing listing');
 RESET ROLE;
+ALTER TABLE public.properties DISABLE TRIGGER enforce_property_review_workflow;
 UPDATE public.properties SET status='sold',is_available=false WHERE reference='STAGING-PLOT-001';
+ALTER TABLE public.properties ENABLE TRIGGER enforce_property_review_workflow;
 SELECT is((SELECT count(*)::integer FROM public.properties WHERE reference='STAGING-PLOT-001'
   AND public.property_release_visible(properties)),1,'a verified sold page remains reachable but unavailable');
 

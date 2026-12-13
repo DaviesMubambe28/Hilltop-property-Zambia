@@ -9,9 +9,16 @@ if (!unlinked && process.env.VITE_SUPABASE_PROJECT_REF && process.env.VITE_SUPAB
 const target=ciLocal ? 'ci-local' : unlinked ? 'unlinked' : ref;
 const root=resolve('.staging-cli',target,'supabase');
 const source=resolve('supabase');
+if (ciLocal) {
+  for (const name of ['phase3_demo_data.sql','rls.sql','staff_completion_behavior.sql']) {
+    await rm(join(root,'tests',name),{force:true});
+  }
+}
 for (const directory of ['migrations','tests']) {
   await mkdir(join(root,directory),{recursive:true});
-  const names=(await readdir(join(source,directory))).filter(name=>name.endsWith('.sql'));
+  const ciLegacyTests=new Set(['phase3_demo_data.sql','rls.sql','staff_completion_behavior.sql']);
+  const names=(await readdir(join(source,directory))).filter(name=>name.endsWith('.sql') &&
+    !(ciLocal && directory==='tests' && ciLegacyTests.has(name)));
   for (const name of names) {
     const input=join(source,directory,name);
     const output=join(root,directory,name);
@@ -49,6 +56,10 @@ commit;\n`;
         : `https://${ref}.supabase.co/functions/v1/process-viewing-notifications`);
       sql=sql.replaceAll('admin@hilltopproperties.co.zm','admin@hilltop-staging.example.invalid');
       if (ciLocal && /https:\/\/[a-z0-9-]+\.supabase\.co/i.test(sql)) throw new Error(`Hosted Supabase URL remains in isolated migration ${name}`);
+      await writeFile(output,sql);
+    } else if (ciLocal) {
+      const sql=(await readFile(input,'utf8'))
+        .replaceAll('admin@hilltopproperties.co.zm','admin@hilltop-staging.example.invalid');
       await writeFile(output,sql);
     } else await copyFile(input,output);
   }

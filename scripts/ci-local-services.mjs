@@ -51,9 +51,7 @@ assert.ifError(agentCreated.error);
 const agentUserId = agentCreated.data.user?.id;
 assert.ok(agentUserId);
 assert.ifError((await service.from('profiles').update({ role: 'agent' }).eq('id', agentUserId)).error);
-const agent = await service.from('agents').insert({ profile_id: agentUserId,
-  name: 'Synthetic CI Agent', slug: `ci-agent-${stamp}`,
-  email: `ci-agent-${stamp}@example.invalid` }).select('id').single();
+const agent = await service.from('agents').select('id').eq('profile_id', agentUserId).single();
 assert.ifError(agent.error);
 const type = await service.from('property_types').upsert({ name: 'Synthetic CI House',
   slug: `ci-house-${stamp}` }, { onConflict: 'slug' }).select('id').single();
