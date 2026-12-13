@@ -55,14 +55,16 @@ const agent = await service.from('agents').insert({ profile_id: agentUserId,
   name: 'Synthetic CI Agent', slug: `ci-agent-${stamp}`,
   email: `ci-agent-${stamp}@example.invalid` }).select('id').single();
 assert.ifError(agent.error);
-const type = await service.from('property_types').select('id').eq('slug', 'house').single();
-const location = await service.from('locations').select('id').eq('slug', 'lusaka').single();
+const type = await service.from('property_types').upsert({ name: 'Synthetic CI House',
+  slug: `ci-house-${stamp}` }, { onConflict: 'slug' }).select('id').single();
+const location = await service.from('locations').upsert({ name: 'Synthetic CI Area',
+  slug: `ci-area-${stamp}`, province: 'Synthetic CI' }, { onConflict: 'slug' }).select('id').single();
 assert.ifError(type.error);
 assert.ifError(location.error);
 
 const ref = `CI-PLOT-${stamp.toUpperCase()}`;
 const slug = `ci-synthetic-plot-${stamp}`;
-const inserted = await service.from('properties').insert({ reference: ref, slug,
+const inserted = await sessionClient.from('properties').insert({ reference: ref, slug,
   title: '[SYNTHETIC CI] Property', summary: 'Temporary isolated test property',
   description: 'This is a synthetic listing with no real property or customer data.',
   listing_type: 'sale', status: 'draft', property_type_id: type.data.id,

@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 
 const ref=process.argv[2];
@@ -56,15 +56,12 @@ commit;\n`;
 await copyFile(join(source,'config.toml'),join(root,'config.toml'));
 if (ciLocal) await cp(join(source,'functions'),join(root,'functions'),{recursive:true});
 if (ciLocal) {
+  await rm(join(root,'seed.sql'),{force:true});
   const config=(await readFile(join(root,'config.toml'),'utf8'))
     .replace('project_id = "hilltop-properties"','project_id = "hilltop-ci-local"');
   await writeFile(join(root,'config.toml'),config);
-  const seed=(await readFile(join(source,'seed.sql'),'utf8'))
-    .replaceAll('hilltopproperties.co.zm','example.invalid');
-  if (/https:\/\/[a-z0-9-]+\.supabase\.co/i.test(seed)) throw new Error('Hosted Supabase URL in CI seed');
-  await writeFile(join(root,'seed.sql'),seed);
 }
 console.log(`Prepared isolated CLI directory: ${resolve('.staging-cli',target)}`);
 console.log(ciLocal
-  ? 'Copied migrations, tests and sanitized synthetic seed into a local-only CLI directory. Production-linked .temp state was excluded. No database operation performed.'
+  ? 'Copied migrations and tests into a local-only CLI directory. Production-linked .temp state and seed were excluded. No database operation performed.'
   : 'Copied migrations and tests; production-linked .temp state and seed.sql were excluded. Production email recipient and inactive dispatcher URL were replaced with staging-only values. No database operation performed.');

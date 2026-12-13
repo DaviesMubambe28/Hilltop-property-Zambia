@@ -48,7 +48,7 @@ jobs:
         run: |
           node scripts/prepare-staging-cli.mjs --ci-local
           test ! -e .staging-cli/ci-local/supabase/.temp
-          test -s .staging-cli/ci-local/supabase/seed.sql
+          test ! -e .staging-cli/ci-local/supabase/seed.sql
           if grep -R -E 'https://[a-z0-9-]+\.supabase\.co' .staging-cli/ci-local/supabase/migrations; then
             echo 'A hosted Supabase URL remains in the isolated migrations' >&2
             exit 1
@@ -89,6 +89,8 @@ jobs:
           cp "$RUNNER_TEMP/hilltop-upgrade/"*.sql .staging-cli/ci-local/supabase/migrations/
           supabase migration up --workdir .staging-cli/ci-local
       - name: Database security and publication tests
+        id: dbtests
+        continue-on-error: true
         run: supabase test db --workdir .staging-cli/ci-local
       - name: Real local Auth, REST and Storage smoke test
         run: |
@@ -99,6 +101,21 @@ jobs:
           source "$RUNNER_TEMP/supabase-local.env"
           set +a
           node scripts/ci-local-services.mjs smoke
+      - name: Generate and verify release through Firebase Hosting emulator
+        run: |
+          supabase status --workdir .staging-cli/ci-local -o env > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          export VITE_SITE_URL='https://hilltopproperties.co.zm'
+          export VITE_SUPABASE_URL='http://127.0.0.1:54321'
+          export VITE_SUPABASE_ANON_KEY="$ANON_KEY"
+          export RELEASE_SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export HILLTOP_PUBLICATION_GATE='1'
+          export HILLTOP_RELEASE_TOKEN="$(cat /proc/sys/kernel/random/uuid)"
+          npm run build
+          node scripts/generate-public-property-pages.mjs
+          npx --yes firebase-tools@14 emulators:exec --only hosting --project demo-hilltop-ci --config firebase.ci.json 'node scripts/verify-ci-hosting.mjs'
       - name: Temporary database backup rehearsal
         run: |
           supabase db dump --workdir .staging-cli/ci-local -f "$RUNNER_TEMP/hilltop-ci-schema.sql" > /dev/null
@@ -106,6 +123,8 @@ jobs:
           test -s "$RUNNER_TEMP/hilltop-ci-schema.sql"
           test -s "$RUNNER_TEMP/hilltop-ci-data.sql"
           echo 'Temporary schema and data exports created; no hosted backup was attempted.'
+      - name: Enforce database test result
+        run: test '${{ steps.dbtests.outcome }}' = 'success'
       - name: Destroy temporary stack and backup files
         if: always()
         run: |
