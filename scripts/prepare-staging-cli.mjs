@@ -17,6 +17,26 @@ for (const directory of ['migrations','tests']) {
     const output=join(root,directory,name);
     if (directory==='migrations') {
       let sql=await readFile(input,'utf8');
+      if (ciLocal && name==='202611270012_property_workflow_repair.sql') {
+        if (!sql.includes('DRY RUN DEFAULT') || !sql.trimEnd().endsWith('ROLLBACK;')) {
+          throw new Error('Rollback-only hosted diagnostic changed; review CI baseline fixture');
+        }
+        // Hosted migration 012 is a rollback-only diagnostic, not an installable
+        // migration. Recreate its documented hosted preconditions locally so
+        // migration 013 can retain and exercise every original preflight guard.
+        sql=`begin;
+update storage.buckets set public=false where id='property-media';
+revoke insert,update,delete,truncate on public.properties from public,anon,authenticated;
+revoke insert(title),update(title) on public.properties from authenticated;
+do $$ begin
+  if not exists(select 1 from storage.buckets where id='property-media' and not public)
+    or has_column_privilege('authenticated','public.properties','title','INSERT')
+    or has_column_privilege('authenticated','public.properties','title','UPDATE') then
+    raise exception 'CI hosted-state fixture failed';
+  end if;
+end $$;
+commit;\n`;
+      }
       const old='https://gqeysaqfholtxkkbvemy.supabase.co/functions/v1/process-viewing-notifications';
       if (name==='202611270026_viewing_email_scheduler.sql' && !sql.includes(old)) throw new Error('Viewing dispatcher migration changed; review staging safety before copying');
       sql=sql.replaceAll(old,unlinked
