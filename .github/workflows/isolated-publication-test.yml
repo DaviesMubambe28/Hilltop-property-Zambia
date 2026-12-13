@@ -1,0 +1,101 @@
+name: Isolated publication test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/isolated-publication-test.yml'
+      - 'scripts/prepare-staging-cli.mjs'
+      - 'scripts/ci-local-services.mjs'
+      - 'supabase/migrations/**'
+      - 'supabase/tests/**'
+      - 'supabase/config.toml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-publication-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  local-stack:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [clean, upgrade]
+    env:
+      SUPABASE_ACCESS_TOKEN: ''
+      SUPABASE_DB_PASSWORD: ''
+      HILLTOP_CI_LOCAL_STACK: '1'
+      HILLTOP_PUBLICATION_GATE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.1.0
+      - name: Prepare isolated schema and assert hosted isolation
+        run: |
+          node scripts/prepare-staging-cli.mjs --ci-local
+          test ! -e .staging-cli/ci-local/supabase/.temp
+          test -s .staging-cli/ci-local/supabase/seed.sql
+          if grep -R -E 'https://[a-z0-9-]+\.supabase\.co' .staging-cli/ci-local/supabase/migrations; then
+            echo 'A hosted Supabase URL remains in the isolated migrations' >&2
+            exit 1
+          fi
+          test "$(find .staging-cli/ci-local/supabase/migrations -name '*.sql' | wc -l)" -ge 55
+      - name: Hold back newer migrations for upgrade rehearsal
+        if: matrix.mode == 'upgrade'
+        run: |
+          mkdir -p "$RUNNER_TEMP/hilltop-upgrade"
+          for file in .staging-cli/ci-local/supabase/migrations/*.sql; do
+            name="${file##*/}"
+            if [[ "$name" > '202612050032_public_property_read_contract.sql' ]]; then
+              mv "$file" "$RUNNER_TEMP/hilltop-upgrade/"
+            fi
+          done
+          test "$(find "$RUNNER_TEMP/hilltop-upgrade" -name '*.sql' | wc -l)" -ge 11
+      - name: Start temporary PostgreSQL, Auth, Storage and REST services
+        run: |
+          if ! supabase start --workdir .staging-cli/ci-local > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            echo 'Local Supabase startup failed; startup log retained only on the ephemeral runner' >&2
+            exit 1
+          fi
+          node scripts/ci-local-services.mjs health
+      - name: Apply held migrations to existing local data
+        if: matrix.mode == 'upgrade'
+        run: |
+          cp "$RUNNER_TEMP/hilltop-upgrade/"*.sql .staging-cli/ci-local/supabase/migrations/
+          supabase migration up --workdir .staging-cli/ci-local
+      - name: Database security and publication tests
+        run: supabase test db --workdir .staging-cli/ci-local
+      - name: Real local Auth, REST and Storage smoke test
+        run: |
+          npm ci
+          python -m pip install --disable-pip-version-check pillow
+          python scripts/create-staging-photos.py --ci-local
+          supabase status --workdir .staging-cli/ci-local -o env > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          node scripts/ci-local-services.mjs smoke
+      - name: Temporary database backup rehearsal
+        run: |
+          supabase db dump --workdir .staging-cli/ci-local -f "$RUNNER_TEMP/hilltop-ci-schema.sql" > /dev/null
+          supabase db dump --workdir .staging-cli/ci-local --data-only -f "$RUNNER_TEMP/hilltop-ci-data.sql" > /dev/null
+          test -s "$RUNNER_TEMP/hilltop-ci-schema.sql"
+          test -s "$RUNNER_TEMP/hilltop-ci-data.sql"
+          echo 'Temporary schema and data exports created; no hosted backup was attempted.'
+      - name: Destroy temporary stack and backup files
+        if: always()
+        run: |
+          supabase stop --workdir .staging-cli/ci-local --no-backup > /dev/null 2>&1 || true
+          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-schema.sql" "$RUNNER_TEMP/hilltop-ci-data.sql"

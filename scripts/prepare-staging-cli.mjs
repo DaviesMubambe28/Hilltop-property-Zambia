@@ -1,0 +1,44 @@
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+
+const ref=process.argv[2];
+const unlinked=ref==='--unlinked' || ref==='--ci-local';
+const ciLocal=ref==='--ci-local';
+if (!unlinked && (!/^[a-z0-9]{20}$/.test(ref ?? '') || ref==='gqeysaqfholtxkkbvemy')) throw new Error('An isolated 20-character staging project ref is required');
+if (!unlinked && process.env.VITE_SUPABASE_PROJECT_REF && process.env.VITE_SUPABASE_PROJECT_REF !== ref) throw new Error('Staging environment and CLI project references differ');
+const target=ciLocal ? 'ci-local' : unlinked ? 'unlinked' : ref;
+const root=resolve('.staging-cli',target,'supabase');
+const source=resolve('supabase');
+for (const directory of ['migrations','tests']) {
+  await mkdir(join(root,directory),{recursive:true});
+  const names=(await readdir(join(source,directory))).filter(name=>name.endsWith('.sql'));
+  for (const name of names) {
+    const input=join(source,directory,name);
+    const output=join(root,directory,name);
+    if (directory==='migrations') {
+      let sql=await readFile(input,'utf8');
+      const old='https://gqeysaqfholtxkkbvemy.supabase.co/functions/v1/process-viewing-notifications';
+      if (name==='202611270026_viewing_email_scheduler.sql' && !sql.includes(old)) throw new Error('Viewing dispatcher migration changed; review staging safety before copying');
+      sql=sql.replaceAll(old,unlinked
+        ? 'https://unlinked-staging.invalid/functions/v1/process-viewing-notifications'
+        : `https://${ref}.supabase.co/functions/v1/process-viewing-notifications`);
+      sql=sql.replaceAll('admin@hilltopproperties.co.zm','admin@hilltop-staging.example.invalid');
+      if (ciLocal && /https:\/\/[a-z0-9-]+\.supabase\.co/i.test(sql)) throw new Error(`Hosted Supabase URL remains in isolated migration ${name}`);
+      await writeFile(output,sql);
+    } else await copyFile(input,output);
+  }
+}
+await copyFile(join(source,'config.toml'),join(root,'config.toml'));
+if (ciLocal) {
+  const config=(await readFile(join(root,'config.toml'),'utf8'))
+    .replace('project_id = "hilltop-properties"','project_id = "hilltop-ci-local"');
+  await writeFile(join(root,'config.toml'),config);
+  const seed=(await readFile(join(source,'seed.sql'),'utf8'))
+    .replaceAll('hilltopproperties.co.zm','example.invalid');
+  if (/https:\/\/[a-z0-9-]+\.supabase\.co/i.test(seed)) throw new Error('Hosted Supabase URL in CI seed');
+  await writeFile(join(root,'seed.sql'),seed);
+}
+console.log(`Prepared isolated CLI directory: ${resolve('.staging-cli',target)}`);
+console.log(ciLocal
+  ? 'Copied migrations, tests and sanitized synthetic seed into a local-only CLI directory. Production-linked .temp state was excluded. No database operation performed.'
+  : 'Copied migrations and tests; production-linked .temp state and seed.sql were excluded. Production email recipient and inactive dispatcher URL were replaced with staging-only values. No database operation performed.');
