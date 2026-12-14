@@ -36,8 +36,8 @@ select is(
   'service role can resolve claimed notifications'
 );
 select is(
-  has_function_privilege('service_role','public.resolve_enquiry_email_notification(uuid,boolean,text)','EXECUTE'),
-  false,
+  to_regprocedure('public.resolve_enquiry_email_notification(uuid,boolean,text)') is null,
+  true,
   'obsolete claimant-less resolution overload is removed'
 );
 select is(public.valid_listing_transition('admin','draft','submitted'),true,'administrator can submit a draft');

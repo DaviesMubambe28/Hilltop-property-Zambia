@@ -14,6 +14,18 @@ describe('safe data failure diagnostics', () => {
     warning.mockRestore();
   });
 
+  it('does not print the data warning in production', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv('DEV', false);
+    try {
+      reportDataFailure('featured properties', { status: 403, error: { code: '42501' } });
+      expect(warning).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      warning.mockRestore();
+    }
+  });
+
   it.each([
     [{ status: 401, error: { code: '42501' } }, 'We could not access property search. Please retry, or contact support if this continues.'],
     [{ status: 403, error: { code: '42501' } }, 'We could not access property search. Please retry, or contact support if this continues.'],

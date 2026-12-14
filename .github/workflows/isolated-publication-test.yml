@@ -1,0 +1,157 @@
+name: Isolated publication test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/isolated-publication-test.yml'
+      - 'scripts/prepare-staging-cli.mjs'
+      - 'scripts/ci-local-services.mjs'
+      - 'supabase/migrations/**'
+      - 'supabase/tests/**'
+      - 'supabase/config.toml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-publication-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  local-stack:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        mode: [clean, upgrade]
+    env:
+      SUPABASE_ACCESS_TOKEN: ''
+      SUPABASE_DB_PASSWORD: ''
+      HILLTOP_CI_LOCAL_STACK: '1'
+      HILLTOP_PUBLICATION_GATE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.1.0
+      - run: npm ci
+      - name: Prepare isolated schema and assert hosted isolation
+        run: |
+          node scripts/prepare-staging-cli.mjs --ci-local
+          test ! -e .staging-cli/ci-local/supabase/.temp
+          test ! -e .staging-cli/ci-local/supabase/seed.sql
+          if grep -R -E 'https://[a-z0-9-]+\.supabase\.co' .staging-cli/ci-local/supabase/migrations; then
+            echo 'A hosted Supabase URL remains in the isolated migrations' >&2
+            exit 1
+          fi
+          test "$(find .staging-cli/ci-local/supabase/migrations -name '*.sql' | wc -l)" -ge 55
+      - name: Hold back newer migrations for upgrade rehearsal
+        if: matrix.mode == 'upgrade'
+        run: |
+          mkdir -p "$RUNNER_TEMP/hilltop-upgrade"
+          for file in .staging-cli/ci-local/supabase/migrations/*.sql; do
+            name="${file##*/}"
+            if [[ "$name" > '202612050032_public_property_read_contract.sql' ]]; then
+              mv "$file" "$RUNNER_TEMP/hilltop-upgrade/"
+            fi
+          done
+          test "$(find "$RUNNER_TEMP/hilltop-upgrade" -name '*.sql' | wc -l)" -ge 11
+      - name: Start temporary PostgreSQL, Auth, Storage and REST services
+        run: |
+          if ! supabase start --workdir .staging-cli/ci-local > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            echo 'Local Supabase startup failed; startup log retained only on the ephemeral runner' >&2
+            python - <<'PY'
+          import os, re
+          path = os.path.join(os.environ['RUNNER_TEMP'], 'supabase-start.log')
+          with open(path, errors='replace') as stream:
+              for line in stream:
+                  if not re.search(r'error|failed|invalid|denied|not found|cannot|unable', line, re.I):
+                      continue
+                  if re.search(r'key|token|password|secret|jwt|postgres://|https?://', line, re.I):
+                      continue
+                  print(line[:200].rstrip())
+          PY
+            exit 1
+          fi
+          node scripts/ci-local-services.mjs health
+      - name: Apply held migrations to existing local data
+        if: matrix.mode == 'upgrade'
+        run: |
+          cp "$RUNNER_TEMP/hilltop-upgrade/"*.sql .staging-cli/ci-local/supabase/migrations/
+          supabase migration up --workdir .staging-cli/ci-local
+      - name: Database security and publication tests
+        id: dbtests
+        continue-on-error: true
+        run: supabase test db --workdir .staging-cli/ci-local
+      - name: Real local Auth, REST and Storage smoke test
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python scripts/create-staging-photos.py --ci-local
+          supabase status --workdir .staging-cli/ci-local -o env > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          node scripts/ci-local-services.mjs smoke
+      - name: Generate and verify release through Firebase Hosting emulator
+        run: |
+          supabase status --workdir .staging-cli/ci-local -o env > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          export HILLTOP_RELEASE_TOKEN="$(cat /proc/sys/kernel/random/uuid)"
+          node scripts/ci-local-services.mjs claim-verified
+          export VITE_SITE_URL='https://hilltopproperties.co.zm'
+          export VITE_SUPABASE_URL='http://127.0.0.1:54321'
+          export VITE_SUPABASE_ANON_KEY="$ANON_KEY"
+          export RELEASE_SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export HILLTOP_PUBLICATION_GATE='1'
+          npm run build
+          node scripts/generate-public-property-pages.mjs
+          npx --yes firebase-tools@14 emulators:exec --only hosting --project demo-hilltop-ci --config firebase.ci.json 'node scripts/verify-ci-hosting.mjs'
+          export HILLTOP_PUBLICATION_GATE='0'
+          unset VITE_SITE_URL VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY RELEASE_SUPABASE_SERVICE_ROLE_KEY
+          node scripts/ci-local-services.mjs finish-verified
+          unset HILLTOP_RELEASE_TOKEN
+      - name: Temporary database backup rehearsal
+        run: |
+          container="$(docker ps --filter 'name=^/supabase_db_hilltop-ci-local$' --format '{{.Names}}')"
+          test "$container" = 'supabase_db_hilltop-ci-local'
+          # Back up the application, Auth, Storage and extension schemas; Supabase's
+          # managed realtime internals cannot be restored by the local postgres role.
+          docker exec "$container" pg_dump -U postgres -d postgres --format=custom --schema=public --schema=auth --schema=storage --schema=extensions --schema=hilltop_offer_security --schema=hilltop_security --file=/tmp/hilltop-ci-backup.dump
+          docker exec "$container" test -s /tmp/hilltop-ci-backup.dump
+          docker exec "$container" createdb -U postgres hilltop_recovery_ci
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qAtc 'drop schema public cascade' > /dev/null
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qAtc 'create schema public; create schema extensions' > /dev/null
+          docker exec "$container" psql -U postgres -d postgres -Atc "select format('create extension if not exists %I with schema %I;', e.extname, n.nspname) from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname in ('citext','btree_gist','pgcrypto') order by e.extname" > "$RUNNER_TEMP/hilltop-ci-extensions.sql"
+          docker cp "$RUNNER_TEMP/hilltop-ci-extensions.sql" "$container:/tmp/hilltop-ci-extensions.sql"
+          docker exec "$container" psql -U postgres -d hilltop_recovery_ci -qf /tmp/hilltop-ci-extensions.sql > /dev/null
+          # pg_cron is restricted to the local stack's postgres database.
+          docker exec "$container" pg_restore --list /tmp/hilltop-ci-backup.dump > "$RUNNER_TEMP/hilltop-ci-restore.list"
+          sed -i '/ SCHEMA - public /d; / SCHEMA - extensions /d; / EXTENSION - pg_cron /d; / COMMENT - EXTENSION pg_cron /d; / EXTENSION - citext /d; / COMMENT - EXTENSION citext /d; / EXTENSION - btree_gist /d; / COMMENT - EXTENSION btree_gist /d; / EXTENSION - pgcrypto /d; / COMMENT - EXTENSION pgcrypto /d' "$RUNNER_TEMP/hilltop-ci-restore.list"
+          docker cp "$RUNNER_TEMP/hilltop-ci-restore.list" "$container:/tmp/hilltop-ci-restore.list"
+          docker exec "$container" pg_restore -U postgres --exit-on-error --no-owner --no-acl --use-list=/tmp/hilltop-ci-restore.list -d hilltop_recovery_ci /tmp/hilltop-ci-backup.dump
+          original="$(docker exec "$container" psql -U postgres -d postgres -Atc "select count(*) from public.properties where reference like 'CI-PLOT-%'")"
+          recovered="$(docker exec "$container" psql -U postgres -d hilltop_recovery_ci -Atc "select count(*) from public.properties where reference like 'CI-PLOT-%'")"
+          test "$original" -ge 1
+          test "$original" = "$recovered"
+          docker exec "$container" dropdb -U postgres hilltop_recovery_ci
+          docker exec "$container" rm -f /tmp/hilltop-ci-backup.dump /tmp/hilltop-ci-restore.list /tmp/hilltop-ci-extensions.sql
+          rm -f "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-extensions.sql"
+          echo 'Temporary database backup restored to a separate local database; synthetic property counts match.'
+      - name: Enforce database test result
+        run: test '${{ steps.dbtests.outcome }}' = 'success'
+      - name: Destroy temporary stack and backup files
+        if: always()
+        run: |
+          supabase stop --workdir .staging-cli/ci-local --no-backup > /dev/null 2>&1 || true
+          rm -f "$RUNNER_TEMP/supabase-start.log" "$RUNNER_TEMP/supabase-local.env" "$RUNNER_TEMP/hilltop-ci-photo-backup.jpg" "$RUNNER_TEMP/hilltop-ci-restore.list" "$RUNNER_TEMP/hilltop-ci-extensions.sql" "$RUNNER_TEMP/hilltop-ci-pending.json"

@@ -9,13 +9,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:release": "npm run build && node scripts/generate-public-property-pages.mjs && npm run verify:release",
+    "verify:release": "node scripts/run-verify-release.mjs",
     "preview": "vite preview",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vite.config.ts",
     "ci": "npm run lint && npm run typecheck && npm test && npm run build",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/run-playwright-suite.mjs public",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
     "test:db": "supabase test db",
     "test:integration": "playwright test --config playwright.integration.config.ts"

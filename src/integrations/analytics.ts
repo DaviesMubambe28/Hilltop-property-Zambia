@@ -4,6 +4,7 @@ declare global { interface Window { dataLayer: unknown[]; gtag?: (...args: unkno
 type Choice = 'granted' | 'denied';
 type EventName = 'generate_lead' | 'viewing_requested' | 'property_viewed' | 'property_searched' | 'property_saved' | 'phone_clicked' | 'whatsapp_clicked';
 type Source = 'property' | 'general' | 'valuation' | 'viewing';
+type AiReferral = 'chatgpt' | 'perplexity' | 'gemini' | 'copilot';
 const recordedEvents = new Set<string>();
 let initialized = false;
 let loaded = false;
@@ -26,6 +27,26 @@ export function analyticsPage(url: URL): string | null {
 
 export function safeAnalyticsParameters(name: EventName, source?: Source): Record<string, string> {
   return name === 'generate_lead' && source && ['property', 'general', 'valuation', 'viewing'].includes(source) ? { source } : {};
+}
+
+export function aiReferralSource(referrer: string): AiReferral | null {
+  try {
+    const host = new URL(referrer).hostname.toLowerCase();
+    if (host === 'chatgpt.com' || host === 'chat.openai.com' || host.endsWith('.chatgpt.com')) return 'chatgpt';
+    if (host === 'perplexity.ai' || host.endsWith('.perplexity.ai')) return 'perplexity';
+    if (host === 'gemini.google.com') return 'gemini';
+    if (host === 'copilot.microsoft.com') return 'copilot';
+  } catch { /* Missing or malformed referrer. */ }
+  return null;
+}
+
+function aiReferral(): AiReferral | null {
+  try {
+    const incoming = aiReferralSource(document.referrer);
+    if (incoming) sessionStorage.setItem('hilltop:ai-referral', incoming);
+    const saved = sessionStorage.getItem('hilltop:ai-referral');
+    return saved === 'chatgpt' || saved === 'perplexity' || saved === 'gemini' || saved === 'copilot' ? saved : null;
+  } catch { return aiReferralSource(document.referrer); }
 }
 
 function consent(): Choice | null {
@@ -52,7 +73,7 @@ function loadAnalytics() {
     send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
     page_location: page, page_referrer: '', page_title: 'Hilltop Properties Zambia',
   });
-  window.gtag('event', 'page_view', { page_location: page, page_referrer: '', page_title: 'Hilltop Properties Zambia' });
+  window.gtag('event', 'page_view', { page_location: page, page_referrer: '', page_title: 'Hilltop Properties Zambia', ...(aiReferral() ? { ai_referral: aiReferral() } : {}) });
   const script = document.createElement('script');
   script.async = true;
   script.referrerPolicy = 'no-referrer';
@@ -64,7 +85,7 @@ export function track(name: EventName, source?: Source) {
   if (!loaded || consent() !== 'granted') return;
   const page = analyticsPage(new URL(location.href));
   if (!page) return;
-  try { window.gtag?.('event', name, { ...safeAnalyticsParameters(name, source), page_location: page, page_referrer: '', page_title: 'Hilltop Properties Zambia' }); }
+  try { window.gtag?.('event', name, { ...safeAnalyticsParameters(name, source), ...(aiReferral() ? { ai_referral: aiReferral() } : {}), page_location: page, page_referrer: '', page_title: 'Hilltop Properties Zambia' }); }
   catch { /* Analytics failure must not affect a customer transaction. */ }
 }
 

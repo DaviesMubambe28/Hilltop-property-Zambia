@@ -1,0 +1,96 @@
+/* Desktop editorial width for the four homepage discovery and planning sections. */
+@media (min-width: 1280px) {
+  body.homepage.public-site :is(
+    #featured-properties,
+    #property-types,
+    #popular-places,
+    #property-tools
+  ) > .homepage-wide-container {
+    width: calc(100% - clamp(104px, 8.33vw, 160px));
+    max-width: 1760px;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .homepage #featured-properties .featured-gallery-heading > div,
+  .homepage #property-types .ht-section-heading > div,
+  .homepage #popular-places .ht-section-heading > div {
+    max-width: 820px;
+  }
+
+  .homepage #featured-properties .featured-gallery-heading h2,
+  .homepage #property-types .ht-section-heading h2,
+  .homepage #popular-places .ht-section-heading h2 {
+    font-size: clamp(46px, 3vw, 56px);
+  }
+
+  .homepage #featured-properties .ht-discovery-tabs { margin-bottom: 28px; }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(28px, 2.5vw, 48px);
+    row-gap: clamp(40px, 3vw, 56px);
+  }
+  .homepage #homepage-featured-grid > .hp-card { width: 100%; min-width: 0; max-width: none; }
+  .homepage #homepage-featured-grid[data-grid-layout="standard"] > .hp-card .hp-card-media {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .homepage #homepage-featured-grid .hp-card-media img { width: 100%; height: 100%; object-fit: cover; }
+  .homepage #homepage-featured-grid .hp-card-body { padding: 17px 18px 19px; }
+  .homepage #homepage-featured-grid .card-actions :is(.property-link, .property-enquire-link) {
+    flex: 0 1 auto;
+    min-width: 136px;
+    padding-inline: 18px;
+  }
+
+  .homepage #property-types .ht-category-mosaic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 1.25vw, 24px);
+    min-height: 0;
+  }
+  .homepage #property-types .ht-category-story {
+    min-width: 0;
+    min-height: clamp(310px, 20vw, 380px);
+    border-radius: 16px;
+  }
+  .homepage #property-types .ht-category-story > span,
+  .homepage #property-types .ht-category-story-primary > span {
+    inset-inline: clamp(24px, 1.65vw, 32px);
+    bottom: clamp(24px, 1.65vw, 32px);
+  }
+  .homepage #property-types .ht-category-story strong,
+  .homepage #property-types .ht-category-story-primary strong {
+    font-size: clamp(27px, 1.8vw, 36px);
+  }
+
+  .homepage #popular-places .ht-neighbourhood-grid {
+    grid-template-columns: minmax(0, 1.44fr) repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 1.25vw, 24px);
+    height: clamp(440px, 29vw, 560px);
+  }
+  .homepage #popular-places .ht-neighbourhood {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: clamp(24px, 1.65vw, 32px);
+  }
+  .homepage #popular-places .ht-neighbourhood-copy { margin-top: auto; padding-right: 48px; }
+  .homepage #popular-places .ht-neighbourhood-copy strong { font-size: clamp(29px, 1.8vw, 36px); }
+  .homepage #popular-places .ht-neighbourhood-featured .ht-neighbourhood-copy strong { font-size: clamp(44px, 2.75vw, 54px); }
+
+  .homepage #property-tools .ht-decision-tools-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(56px, 4.2vw, 80px);
+    align-items: center;
+  }
+  .homepage #property-tools .ht-decision-tools-intro h2 {
+    max-width: 660px;
+    font-size: clamp(54px, 3.2vw, 64px);
+  }
+  .homepage #property-tools .ht-decision-tools-intro > p:not(.ht-kicker) { max-width: 540px; }
+  .homepage #property-tools .ht-tool-grid { gap: clamp(20px, 1.25vw, 24px); }
+  .homepage #property-tools .ht-tool-card { min-height: 208px; padding: clamp(24px, 1.65vw, 32px); }
+}

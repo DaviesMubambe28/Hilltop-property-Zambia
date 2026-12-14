@@ -15,14 +15,42 @@ jobs:
       - run: npm ci
       - run: npm run ci
       - run: npx playwright install --with-deps chromium
+      - name: Select Chrome for real MP4 playback checks
+        run: |
+          chrome="$(command -v google-chrome)"
+          test -n "$chrome" && test -x "$chrome"
+          echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$chrome" >> "$GITHUB_ENV"
       - run: npm run test:e2e
+      - name: Validate complete SEO release against public inventory
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          VITE_SITE_URL: https://hilltopproperties.co.zm
+          VITE_SUPABASE_URL: https://gqeysaqfholtxkkbvemy.supabase.co
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo 'SUPABASE_ANON_KEY is required for the main-branch SEO release gate.' >&2
+            exit 1
+          fi
+          npm run build:release
   database:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ''
+      SUPABASE_DB_PASSWORD: ''
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
-      - run: supabase start
-      - run: supabase db reset
-      - run: supabase test db
-      - run: supabase db lint --level warning
+        with: { version: 3.1.0 }
+      - run: node scripts/prepare-staging-cli.mjs --ci-local
+      - run: supabase start --workdir .staging-cli/ci-local
+      - run: supabase db reset --workdir .staging-cli/ci-local
+      - run: supabase test db --workdir .staging-cli/ci-local
+      - run: supabase db lint --level warning --workdir .staging-cli/ci-local
+      - if: always()
+        run: supabase stop --workdir .staging-cli/ci-local --no-backup
+

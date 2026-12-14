@@ -14,6 +14,7 @@ export interface Property {
   currency: string;
   bedrooms: number | null;
   bathrooms: number | null;
+  parking_spaces?: number | null;
   land_size: number | null;
   land_unit: string | null;
   floor_size: number | null;
@@ -29,9 +30,9 @@ export interface Property {
   show_on_homepage: boolean;
   published_at?: string | null;
   updated_at?: string | null;
-  location: { name: string; slug: string } | null;
+  location: { name: string; slug: string; latitude?: number | null; longitude?: number | null } | null;
   property_type: { name: string; slug: string } | null;
-  agent: { name: string; phone: string | null; email: string | null } | null;
+  agent: { name: string; title?: string | null; phone: string | null; email: string | null; photo_path?: string | null; public_card_visible?: boolean } | null;
   images: Array<{ storage_path: string; alt_text: string; is_primary: boolean; position: number }>;
   amenities: Array<{ amenity: { name: string; slug: string } | null }>;
 }

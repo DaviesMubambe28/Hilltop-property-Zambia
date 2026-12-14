@@ -56,7 +56,7 @@ export function filterDemoProperties(properties: Property[], filters: SearchFilt
     .filter((property) => !filters.cityId || property.location?.slug === filters.cityId)
     .filter((property) => !filters.neighborhoodId || property.location?.slug === filters.neighborhoodId)
     .filter((property) => !filters.propertyTypeId || demoTypeIds[property.property_type?.slug??''] === filters.propertyTypeId)
-    .filter((property) => !filters.propertyTypeSlug || property.property_type?.slug === filters.propertyTypeSlug || (filters.propertyTypeSlug === 'plot' && ['land', 'vacant-land'].includes(property.property_type?.slug ?? '')))
+    .filter((property) => !filters.propertyTypeSlug || property.property_type?.slug === filters.propertyTypeSlug || (filters.propertyTypeSlug === 'plot' && ['land', 'vacant-land'].includes(property.property_type?.slug ?? '')) || (filters.propertyTypeSlug === 'land-farms' && ['plot', 'land', 'vacant-land', 'farm', 'farmland', 'agricultural-land', 'estate'].includes(property.property_type?.slug ?? '')))
     .filter((property) => !filters.currency || property.currency === filters.currency)
     .filter((property) => filters.minPrice === undefined || property.price !== null && property.price >= filters.minPrice)
     .filter((property) => filters.maxPrice === undefined || property.price !== null && property.price <= filters.maxPrice)

@@ -1,7 +1,37 @@
-@import url('/src/styles/tokens.css');
 @import url('/brand-continuity.css');
 
 :root{
+  /* Shared luxury-system aliases. Existing Hilltop variables remain available
+     so established customer and staff workflows keep their current contract. */
+  --navy-950:#07152f;
+  --navy-900:#0b2050;
+  --navy-800:#112e6c;
+  --gold-500:#d6b755;
+  --gold-400:#e7c964;
+  --yellow-brand:#f3d900;
+  --ivory:#f7f7f3;
+  --white:#fff;
+  --border:#e4e8ef;
+  --font-display:Montserrat,"Arial Narrow",Arial,sans-serif;
+  --font-body:Inter,Arial,"Helvetica Neue",sans-serif;
+  --text-hero:clamp(3rem,7vw,6.5rem);
+  --text-page:clamp(2.25rem,5vw,4rem);
+  --text-section:clamp(1.75rem,3.5vw,3rem);
+  --text-body:clamp(1rem,.96rem + .15vw,1.125rem);
+  --container-width:1280px;
+  --page-gutter:clamp(1rem,3.2vw,3rem);
+  --section-gap:clamp(3rem,7vw,7rem);
+  --radius-sm:8px;
+  --radius-card:16px;
+  --radius-panel:24px;
+  --radius-pill:999px;
+  --shadow-nav:0 12px 40px rgba(7,21,47,.18);
+  --shadow-card:0 18px 46px rgba(7,21,47,.1);
+  --ease-luxury:cubic-bezier(.22,1,.36,1);
+  --duration-fast:180ms;
+  --duration-normal:280ms;
+  --duration-reveal:500ms;
+  --duration-gallery:420ms;
   --hp-navy:#082C43;
   --hp-yellow:#F7C928;
   --hp-paper:#FAF9F6;
@@ -378,6 +408,18 @@ dialog {
 .demo-map button span { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border: 3px solid #fff; border-radius: 50%; background: var(--yellow); box-shadow: 0 4px 12px rgba(2,31,51,.25); font-weight: 900; }
 .demo-map button b { max-width: 8rem; padding: .25rem .4rem; background: rgba(255,255,255,.92); font-size: .72rem; }
 .demo-map button:focus-visible span { outline: 4px solid var(--navy); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .demo-map { min-height: 38rem; }
+  .demo-map button { width: 6.5rem; min-height: 4.5rem; }
+  .demo-map button b { max-width: 6.5rem; }
+  .demo-map button:nth-of-type(1) { --marker-x:22%!important; --marker-y:30%!important; }
+  .demo-map button:nth-of-type(2) { --marker-x:78%!important; --marker-y:30%!important; }
+  .demo-map button:nth-of-type(3) { --marker-x:22%!important; --marker-y:49%!important; }
+  .demo-map button:nth-of-type(4) { --marker-x:78%!important; --marker-y:49%!important; }
+  .demo-map button:nth-of-type(5) { --marker-x:22%!important; --marker-y:68%!important; }
+  .demo-map button:nth-of-type(6) { --marker-x:78%!important; --marker-y:68%!important; }
+  .demo-map button:nth-of-type(7) { --marker-x:50%!important; --marker-y:87%!important; }
+}
 #results-map { min-height: 30rem; border: 1px solid var(--line); border-radius: var(--radius); z-index: 1; }
 .map-note { margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem; }
 @media (max-width: 900px) { .catalogue-layout { grid-template-columns: 1fr; } .property-map-panel { position: static; min-height: 22rem; } #results-map { min-height: 20rem; } }
@@ -2089,49 +2131,6 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .homepage #our-services .homepage-service-card:hover .homepage-service-action span { transform:none; }
 }
 
-/* =========================================================
-   COMPACT FOOTER CALCULATOR MENU
-   ========================================================= */
-
-.homepage footer .footer-calculators { min-width:0;color:inherit;scroll-margin-top:6rem; }
-.homepage footer .footer-calculators summary {
-  min-height:44px;
-  padding:.65rem 0;
-  color:#dce6ed;
-  line-height:1.5;
-  cursor:pointer;
-}
-.homepage footer .footer-calculators summary::marker { color:var(--yellow); }
-.homepage footer .footer-calculator-links {
-  display:grid;
-  gap:.15rem;
-  padding:.25rem 0 .5rem .5rem;
-  border-left:1px solid #657b8c;
-}
-.homepage footer .footer-calculator-links button {
-  display:block;
-  width:100%;
-  min-height:44px;
-  padding:.4rem .25rem;
-  border:0;
-  background:transparent;
-  color:#dce6ed;
-  font:inherit;
-  line-height:1.5;
-  text-align:left;
-  cursor:pointer;
-}
-.homepage footer .footer-calculator-links button:hover {
-  color:var(--yellow);
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
-.homepage footer .footer-calculators summary:focus-visible,
-.homepage footer .footer-calculator-links button:focus-visible {
-  outline:2px solid var(--yellow);
-  outline-offset:3px;
-}
-
 /* ==================================================
    HILLTOP V5 — PREMIUM TWO-LEVEL HEADER
    ================================================== */
@@ -2652,12 +2651,6 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .public-site .hilltop-footer-column h3 { margin:0 0 1rem;color:var(--yellow);font-family:var(--font-body,Arial,sans-serif);font-size:1rem;font-weight:750;line-height:1.4; }
 .public-site .hilltop-footer-column > a { display:flex;align-items:center;min-height:40px;padding:.4rem 0;color:#e1e9ef;font-size:.9rem;font-weight:400;line-height:1.5;overflow-wrap:anywhere; }
 .public-site .hilltop-footer-column > a:hover { color:var(--yellow);text-decoration:underline;text-underline-offset:4px; }
-.public-site .hilltop-footer .footer-calculators { min-width:0;color:#e1e9ef; }
-.public-site .hilltop-footer .footer-calculators summary { min-height:40px;padding:.55rem 0;color:#e1e9ef;font-size:.9rem;cursor:pointer; }
-.public-site .hilltop-footer .footer-calculators summary::marker { color:var(--yellow); }
-.public-site .hilltop-footer .footer-calculator-links { display:grid;gap:.15rem;padding-left:.75rem;border-left:1px solid #8297a5; }
-.public-site .hilltop-footer .footer-calculator-links button { width:100%;min-height:44px;padding:.5rem 0;background:transparent;border:0;color:#e1e9ef;font:inherit;font-size:.85rem;line-height:1.5;text-align:left;cursor:pointer; }
-.public-site .hilltop-footer .footer-calculator-links button:hover { color:var(--yellow); }
 .public-site .hilltop-footer-contact { display:flex;flex-direction:column;align-items:stretch;gap:1rem; }
 .public-site .hilltop-footer-contact h3 { margin-bottom:.25rem; }
 .public-site .hilltop-footer-contact-item { display:grid;grid-template-columns:21px minmax(0,1fr);align-items:start;gap:.75rem; }

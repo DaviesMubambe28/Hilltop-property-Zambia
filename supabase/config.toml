@@ -40,3 +40,8 @@ verify_jwt = false
 [functions.ai-property-search]
 verify_jwt = false
 
+[functions.dispatch-property-release]
+# pg_net authenticates this webhook with x-hilltop-publication-secret.
+verify_jwt = false
+
+

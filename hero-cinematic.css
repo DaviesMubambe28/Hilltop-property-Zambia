@@ -1,0 +1,55 @@
+/* The photograph stays visible until a remote stream has a decoded frame. */
+  .homepage .ht-hero.has-hero-cinematic .ht-hero-photo {
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .homepage .ht-hero.has-hero-cinematic .hero-background-video {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transition: opacity 850ms ease;
+    pointer-events: none;
+  }
+  .homepage .ht-hero.has-hero-cinematic .hero-background-video.is-visible { opacity: 1; }
+  @media (min-width: 1280px) {
+  .homepage .ht-hero.has-hero-cinematic .ht-hero-photo::before {
+    z-index: 3;
+    background: linear-gradient(90deg, rgba(7,15,42,.58), rgba(7,15,42,.18) 62%, rgba(7,15,42,.1)),
+                linear-gradient(180deg, rgba(7,15,42,.24), rgba(7,15,42,.08) 30%, rgba(7,15,42,.38) 68%, rgba(7,15,42,.64));
+    pointer-events: none;
+  }
+  .homepage .ht-hero.has-hero-cinematic::after { display: none; }
+  }
+  .homepage .ht-hero .hero-cinematic-toggle {
+    position: absolute;
+    left: max(32px, calc((100vw - 1280px) / 2));
+    bottom: 26px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border: 1px solid rgba(255,255,255,.42);
+    border-radius: 999px;
+    background: rgba(7,15,42,.55);
+    color: #fff;
+    font: 600 11px/1.2 Inter, sans-serif;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .homepage .ht-hero .hero-cinematic-toggle[hidden] { display: none; }
+  .homepage .ht-hero .hero-cinematic-toggle:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .homepage .ht-hero .hero-cinematic-toggle:focus-visible { outline: 3px solid #f4cf32; outline-offset: 3px; }

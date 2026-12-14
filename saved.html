@@ -1,27 +1,29 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Review properties saved on this device with Hilltop Properties Zambia." />
-  <meta name="robots" content="noindex,follow" />
-  <title>Saved properties | Hilltop Properties Zambia</title>
-  <link rel="stylesheet" href="/homepage-redesign.css" />
-  <link rel="stylesheet" href="/homepage-brand.css" />
-  <script type="module" src="/src/site-navigation.ts"></script>
-  <script type="module" src="/src/saved-page.ts"></script>
-</head>
-<body class="homepage public-site saved-page" data-ui="home-redesign">
-  <a class="skip-link" href="#main">Skip to saved properties</a>
-  <!-- HILLTOP_SHARED_HEADER -->
-  <main id="main" class="container saved-main">
-    <p class="eyebrow">Your shortlist</p>
-    <h1>Saved properties.</h1>
-    <p>Keep places you are considering together on this device. Availability may change, so open each listing for current details.</p>
-    <div id="saved-status" role="status" aria-live="polite"></div>
-    <div class="property-grid" id="saved-grid"></div>
-  </main>
-  <div class="toast" role="status" aria-live="polite"></div>
-  <!-- HILLTOP_SHARED_FOOTER -->
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Review properties saved on this device with Hilltop Properties Zambia." />
+    <meta name="robots" content="noindex,follow" />
+    <title>Saved properties | Hilltop Properties Zambia</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/public-pages.css" />
+    <link rel="stylesheet" href="/hilltop-ux-refinement.css" />
+    <script type="module" src="/src/site-navigation.ts"></script>
+    <script type="module" src="/src/saved-page.ts"></script>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261211"/><link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261211"/><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261211"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261211"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261211"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261211"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261211"/></head>
+  <body class="public-site saved-page" data-ui="competitive">
+    <a class="skip-link" href="#main">Skip to saved properties</a>
+    <!-- HILLTOP_SHARED_HEADER -->
+    <main id="main">
+      <section class="saved-hero"><div class="container"><p class="eyebrow">Your shortlist</p><h1>Saved properties.</h1><p>Keep the places you are considering together on this device, then return to compare the details or contact Hilltop.</p></div></section>
+      <section class="section container saved-collection">
+        <header class="saved-collection-header"><div><p class="eyebrow">Your collection</p><h2>Properties worth another look.</h2></div><p>Availability may change. Open a property for its latest confirmed details.</p></header>
+        <div id="saved-status" role="status" aria-live="polite"></div>
+        <div class="property-grid" id="saved-grid"></div>
+      </section>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <!-- HILLTOP_SHARED_FOOTER -->
+  </body>
 </html>

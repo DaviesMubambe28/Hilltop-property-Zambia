@@ -1,0 +1,152 @@
+/* Homepage destination story. The poster stays visible until approved footage can play. */
+.homepage .investment-showcase {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  min-height:clamp(600px,64vh,680px);
+  padding:80px 24px 90px;
+  overflow:hidden;
+  background:#07152f;
+  color:#fff;
+  text-align:center;
+}
+.homepage .investment-showcase-poster,
+.homepage .investment-showcase-video,
+.homepage .investment-showcase-overlay {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.homepage .investment-showcase-poster img,
+.homepage .investment-showcase-video {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 48%;
+}
+.homepage .investment-showcase-poster { z-index:-3; }
+.homepage .investment-showcase-video {
+  z-index:-2;
+  opacity:0;
+  transition:opacity .5s ease;
+}
+.homepage .investment-showcase.is-video-ready .investment-showcase-video { opacity:1; }
+.homepage .investment-showcase-overlay {
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(5,12,33,.42),rgba(5,12,33,.58) 55%,rgba(5,12,33,.74));
+  pointer-events:none;
+}
+.homepage .investment-showcase-content {
+  position:relative;
+  width:min(100%,960px);
+  margin-inline:auto;
+}
+.homepage .investment-showcase-brand {
+  margin:0 0 22px;
+  color:#fff;
+  font-family:var(--font-display,Montserrat,Arial,sans-serif);
+  font-size:clamp(16px,1.45vw,21px);
+  font-weight:750;
+  line-height:1.3;
+  letter-spacing:.11em;
+}
+.homepage .investment-showcase h2 {
+  max-width:940px;
+  margin:0 auto;
+  color:#fff;
+  font-family:var(--font-display,Montserrat,Arial,sans-serif);
+  font-size:clamp(46px,4.6vw,68px);
+  font-weight:800;
+  line-height:1.08;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.homepage .investment-showcase-description {
+  max-width:700px;
+  margin:22px auto 0;
+  color:#f4f5f9;
+  font-size:clamp(16px,1.35vw,18px);
+  line-height:1.6;
+  text-wrap:pretty;
+}
+.homepage .investment-showcase-cta {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  min-height:56px;
+  margin-top:30px;
+  padding:12px 25px;
+  border:1px solid #fff;
+  border-radius:999px;
+  background:#fff;
+  color:#0b2050;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.3;
+  text-decoration:none;
+  transition:background-color .22s ease,color .22s ease,transform .22s ease;
+}
+.homepage .investment-showcase-cta:hover { background:#e9eef5;transform:translateY(-2px); }
+.homepage .investment-showcase-cta:focus-visible { outline:3px solid #f3d900;outline-offset:4px; }
+.homepage .investment-showcase-cta span { font-size:22px;line-height:1; }
+.homepage .investment-showcase-credit {
+  position:absolute;
+  left:clamp(24px,4vw,70px);
+  bottom:24px;
+  max-width:calc(100% - 48px);
+  margin:0;
+  color:#f0f2f7;
+  font-size:12px;
+  line-height:1.5;
+  text-align:left;
+}
+.homepage .investment-showcase-playback {
+  position:absolute;
+  right:clamp(24px,4vw,70px);
+  bottom:20px;
+  z-index:1;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  padding:8px 14px;
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:999px;
+  background:rgba(5,12,33,.65);
+  color:#fff;
+  font:600 12px/1.4 var(--font-display,Montserrat,Arial,sans-serif);
+  cursor:pointer;
+}
+.homepage .investment-showcase-playback:focus-visible {
+  width:auto;
+  height:auto;
+  overflow:visible;
+  clip-path:none;
+  outline:3px solid #f3d900;
+  outline-offset:3px;
+}
+.homepage .investment-showcase-playback:disabled { display:none; }
+@media (max-width:900px) {
+  .homepage .investment-showcase { min-height:560px; }
+  .homepage .investment-showcase h2 { font-size:clamp(42px,6.5vw,58px); }
+}
+@media (max-width:600px) {
+  .homepage .investment-showcase { min-height:520px;padding:72px 22px 78px; }
+  .homepage .investment-showcase-poster img,
+  .homepage .investment-showcase-video { object-position:58% center; }
+  .homepage .investment-showcase-brand { margin-bottom:20px;font-size:14px;letter-spacing:.09em; }
+  .homepage .investment-showcase h2 { font-size:clamp(34px,9.1vw,42px);line-height:1.1; }
+  .homepage .investment-showcase-description { margin-top:20px;font-size:15px;line-height:1.55; }
+  .homepage .investment-showcase-cta { min-height:54px;max-width:100%;margin-top:26px;padding-inline:18px;font-size:14px; }
+  .homepage .investment-showcase-credit { left:22px;bottom:16px;max-width:calc(100% - 44px);font-size:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .homepage .investment-showcase-video,
+  .homepage .investment-showcase-cta { transition:none; }
+  .homepage .investment-showcase-cta:hover { transform:none; }
+}

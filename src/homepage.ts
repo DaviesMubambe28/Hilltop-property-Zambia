@@ -32,7 +32,7 @@ export function propertyGridLayout(itemCount: number): PropertyGridLayout {
 export function renderPropertyGrid<T>(
   root: HTMLElement,
   items: readonly T[],
-  renderItem: (item: T) => string,
+  renderItem: (item: T, index: number) => string,
 ): void {
   root.dataset.cardCount = String(items.length);
   root.dataset.gridLayout = propertyGridLayout(items.length);

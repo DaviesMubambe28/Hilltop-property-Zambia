@@ -1,0 +1,102 @@
+/* Shared public assistant. Kept above page content and below site dialogs (z-index 1000+). */
+body.public-site .floating-support,
+body.homepage .floating-support {
+  position:fixed!important; inset:auto 30px 28px auto!important; z-index:1050!important;
+  display:flex!important; flex-direction:column!important; align-items:flex-end!important; gap:13px;
+  width:auto!important; height:auto!important; margin:0!important; padding:0!important;
+  background:transparent!important; border:0!important; box-shadow:none!important; pointer-events:none;
+}
+body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float) {
+  position:relative; order:1; display:grid; place-items:center; flex:none;
+  width:60px!important; height:60px!important; min-width:60px!important; min-height:60px!important;
+  padding:0; border:0; border-radius:50%!important; color:#fff;
+  box-shadow:0 8px 25px rgba(13,27,67,.2); pointer-events:auto;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+body.public-site .floating-support .assistant-launcher {order:1;background:#121c57!important;}
+body.public-site .floating-support .whatsapp-float {order:2;background:#25d366!important;}
+body.catalogue-page.public-site .floating-support:has(.whatsapp-float) .assistant-launcher {display:grid!important;}
+body.catalogue-page.public-site .floating-support .whatsapp-float::after {position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);content:attr(data-tooltip);opacity:0;padding:8px 11px;background:#121c57;color:#fff;}
+body.catalogue-page.public-site .floating-support .whatsapp-float:is(:hover,:focus-visible)::after {opacity:1;}
+body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float):is(:hover,:focus-visible) {transform:translateY(-2px);box-shadow:0 12px 28px rgba(13,27,67,.26);}
+body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float) svg {width:27px;height:27px;}
+body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float)::after {
+  content:attr(data-tooltip);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);
+  padding:8px 11px;border-radius:8px;background:#121c57;color:#fff;
+  font:600 12px/1.2 "Segoe UI",Inter,Arial,sans-serif;white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float):is(:hover,:focus-visible)::after {opacity:1;visibility:visible;}
+body.public-site .floating-support .property-assistant {
+  box-sizing:border-box;position:absolute;right:0;bottom:calc(100% + 14px);z-index:1;
+  width:min(424px,calc(100vw - 32px));height:min(668px,calc(100dvh - 194px));
+  max-height:calc(100dvh - 194px);min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid #e3e7ee;border-radius:22px;
+  background:#fff;color:#111827;box-shadow:0 24px 70px rgba(10,24,65,.24);
+  font-family:"Segoe UI",Inter,Arial,sans-serif;pointer-events:auto;
+  animation:assistant-enter .24s ease both;
+}
+body.public-site .floating-support .property-assistant[hidden] {display:none!important;}
+body.public-site .property-assistant .assistant-header {
+  flex:none;display:flex;align-items:center;gap:12px;min-height:84px;
+  padding:15px 17px 15px 20px;background:linear-gradient(125deg,#121c57,#17367f);color:#fff;
+}
+body.public-site .property-assistant .assistant-header-avatar,
+body.public-site .property-assistant .assistant-message-avatar {display:grid;place-items:center;flex:none;border-radius:50%;}
+body.public-site .property-assistant .assistant-header-avatar {width:44px;height:44px;background:#ffffff23;border:1px solid #ffffff55;}
+body.public-site .property-assistant .assistant-header-avatar svg {width:25px;height:25px;}
+body.public-site .property-assistant .assistant-heading {min-width:0;flex:1;}
+body.public-site .property-assistant .assistant-heading b {display:block;font-size:16px;line-height:1.25;letter-spacing:-.02em;}
+body.public-site .property-assistant .assistant-heading small {display:block;margin-top:4px;color:#d8e1f8;font-size:12px;line-height:1.25;}
+body.public-site .property-assistant [data-chat-close] {display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;}
+body.public-site .property-assistant [data-chat-close]:hover {background:#ffffff20;}
+body.public-site .property-assistant [data-chat-close] svg {width:20px;height:20px;}
+body.public-site .property-assistant .assistant-conversation {
+  flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;
+  padding:22px 20px 26px;background:#f6f8fc;
+}
+body.public-site .property-assistant .assistant-welcome {display:flex;align-items:flex-end;gap:9px;}
+body.public-site .property-assistant .assistant-message-avatar {width:29px;height:29px;background:#e5eafb;color:#121c57;}
+body.public-site .property-assistant .assistant-message-avatar svg {width:17px;height:17px;}
+body.public-site .property-assistant .assistant-message {margin:0;padding:14px 15px;max-width:calc(100% - 39px);border-radius:16px 16px 16px 5px;background:#e9edf5;color:#1e293b;font-size:14px;line-height:1.55;}
+body.public-site .property-assistant .assistant-message strong {display:inline-block;margin-bottom:5px;color:#121c57;font-weight:750;}
+body.public-site .property-assistant .assistant-section-label,
+body.public-site .property-assistant .assistant-suggestion-label {margin:25px 0 12px;color:#667085;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
+body.public-site .property-assistant .assistant-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+body.public-site .property-assistant .assistant-actions a {box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-height:76px;padding:12px 13px;border:1px solid #dfe5ef;border-radius:13px;background:#fff;color:#18224f;text-decoration:none;font-size:13px;font-weight:700;line-height:1.25;transition:background .2s ease,border-color .2s ease,transform .2s ease;}
+body.public-site .property-assistant .assistant-actions a:hover {background:#f0f3fc;border-color:#a9b8df;transform:translateY(-1px);}
+body.public-site .property-assistant .assistant-actions a svg {flex:none;width:21px;height:21px;color:#17367f;}
+body.public-site .property-assistant .assistant-actions .assistant-agent-action {grid-column:1/-1;min-height:58px;flex-direction:row;justify-content:flex-start;align-items:center;}
+body.public-site .property-assistant .assistant-agent-action svg:last-child {margin-left:auto;width:18px;height:18px;}
+body.public-site .property-assistant .assistant-suggestion-label {margin-top:23px;}
+body.public-site .property-assistant .assistant-suggestions {display:flex;flex-wrap:wrap;gap:8px;}
+body.public-site .property-assistant .assistant-suggestions button {min-height:36px;padding:7px 11px;border:1px solid #dce3ef;border-radius:999px;background:#fff;color:#17367f;font-size:12px;font-weight:600;line-height:1.3;font-family:inherit;cursor:pointer;}
+body.public-site .property-assistant .assistant-suggestions button:hover {background:#eef2fb;}
+body.public-site .property-assistant .assistant-composer {flex:none;padding:13px 17px 12px;border-top:1px solid #e3e7ee;background:#fff;}
+body.public-site .property-assistant .assistant-form {display:flex;align-items:center;gap:5px;margin:0;padding:4px 4px 4px 13px;border:1px solid #d8dfeb;border-radius:15px;background:#fff;}
+body.public-site .property-assistant .assistant-form:focus-within {border-color:#17367f;box-shadow:0 0 0 3px #17367f20;}
+body.public-site .property-assistant .assistant-form input {flex:1;min-width:0;width:100%;height:38px;padding:0;border:0;outline:0;background:transparent;color:#111827;font:400 14px/1.4 "Segoe UI",Inter,Arial,sans-serif;}
+body.public-site .property-assistant .assistant-form input::placeholder {color:#7a8495;}
+body.public-site .property-assistant .assistant-form button {display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:11px;background:#e7cc08;color:#121c57;cursor:pointer;}
+body.public-site .property-assistant .assistant-form button:hover {background:#f4d000;}
+body.public-site .property-assistant .assistant-form button svg {width:20px;height:20px;}
+body.public-site .property-assistant .assistant-composer>p {margin:10px 0 0;color:#667085;text-align:center;font-size:11px;line-height:1.3;}
+body.public-site .floating-support :is(button,a,input):focus-visible {outline:3px solid #e7cc08;outline-offset:3px;}
+@keyframes assistant-enter {from {opacity:0;transform:translateY(10px)}to {opacity:1;transform:translateY(0)}}
+@keyframes assistant-exit {to {opacity:0;transform:translateY(10px)}}
+body.public-site .floating-support .property-assistant.is-closing {animation:assistant-exit .2s ease both;pointer-events:none;}
+body.public-site:has(.hilltop-mobile-menu:not([hidden])) .floating-support {visibility:hidden;}
+@media(max-width:720px) {
+  body.public-site .floating-support,body.homepage .floating-support {right:max(16px,env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;gap:10px;}
+  body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float) {width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;}
+  body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float)::after {display:none;}
+  body.public-site .floating-support .property-assistant:not([hidden]),
+  body.catalogue-page .floating-support .property-assistant:not([hidden]) {
+    position:fixed!important;inset:env(safe-area-inset-top) 0 0 0!important;
+    width:100vw!important;height:calc(100dvh - env(safe-area-inset-top))!important;
+    max-height:none!important;border-radius:20px 20px 0 0!important;
+  }
+  body.public-site .property-assistant .assistant-conversation {padding:20px 16px 28px;}
+  body.public-site .property-assistant .assistant-composer {padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+}
+@media(prefers-reduced-motion:reduce) {body.public-site .floating-support .property-assistant,body.public-site .floating-support .property-assistant.is-closing {animation:none;}body.public-site .floating-support :is(.assistant-launcher,.whatsapp-float),body.public-site .property-assistant .assistant-actions a {transition:none;}}

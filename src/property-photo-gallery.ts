@@ -26,7 +26,7 @@ export function propertyGalleryMarkup(photos: readonly PropertyGalleryPhoto[]): 
     </div>
     <div class="property-gallery-controls">
       <span class="property-gallery-counter" data-gallery-counter aria-live="polite">1 / ${photos.length}</span>
-      <button type="button" class="property-gallery-open" data-gallery-open aria-label="View all ${photos.length} property photographs">View all photos</button>
+      <button type="button" class="property-gallery-open" data-gallery-open aria-label="View all photos (${photos.length} property photographs)">View all photos</button>
     </div>
   </div>`;
 }

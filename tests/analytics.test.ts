@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {oncePerSessionEvent, analyticsPage, safeAnalyticsParameters} from '../src/integrations/analytics';
+import {oncePerSessionEvent, analyticsPage, safeAnalyticsParameters, aiReferralSource} from '../src/integrations/analytics';
 
 describe('analytics conversion guard',()=>{
   it('sends a named event once',()=>{
@@ -23,5 +23,13 @@ describe('analytics privacy', () => {
     expect(safeAnalyticsParameters('generate_lead', 'valuation')).toEqual({ source: 'valuation' });
     expect(safeAnalyticsParameters('generate_lead', 'private@example.com' as never)).toEqual({});
     expect(safeAnalyticsParameters('phone_clicked', 'property')).toEqual({});
+  });
+  it('classifies only known AI referral hosts without passing query data', () => {
+    expect(aiReferralSource('https://chatgpt.com/c/secret?name=person')).toBe('chatgpt');
+    expect(aiReferralSource('https://www.perplexity.ai/search?q=private')).toBe('perplexity');
+    expect(aiReferralSource('https://gemini.google.com/app/123')).toBe('gemini');
+    expect(aiReferralSource('https://copilot.microsoft.com/')).toBe('copilot');
+    expect(aiReferralSource('https://chatgpt.com.evil.example/')).toBeNull();
+    expect(aiReferralSource('https://www.bing.com/search?q=homes')).toBeNull();
   });
 });

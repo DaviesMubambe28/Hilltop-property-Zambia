@@ -2,6 +2,19 @@ import { supabase } from './supabase';
 import { currentProfile } from './services/auth';
 import { buildAccountSignInUrl } from './auth-navigation';
 import { AccountAccessError } from './account-access';
+import '../property-assistant.css';
+
+const icon = (paths: string) => `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const conversationIcon = icon('<path d="M20 11.5a8 8 0 0 1-8 8 8.5 8.5 0 0 1-3.4-.7L4 20l1.2-4.3A8 8 0 1 1 20 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/>');
+const actionIcons = [
+  icon('<path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/>'),
+  icon('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2 1 1-2 2-1-1-4 4"/>'),
+  icon('<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/>'),
+  icon('<path d="M3 20h18M5 16l5-5 4 3 6-8"/><path d="M16 6h4v4"/>'),
+  icon('<path d="M4 20V7l8-4 8 4v13H4Z"/><path d="M8 10h2m4 0h2M8 14h2m4 0h2M10 20v-3h4v3"/>'),
+  icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-11 5h4"/>'),
+  icon('<path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v5h4v-5H4Zm16 0h1v5h-4v-5h4ZM20 18a5 5 0 0 1-5 3h-3"/>'),
+];
 
 export function whatsappUrl(number: string, message: string): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
@@ -76,25 +89,62 @@ export function installPublicWidgets(): void {
   const assistant = document.createElement('section');
   assistant.className = 'property-assistant';
   assistant.hidden = true;
-  assistant.setAttribute('aria-label', 'Hilltop Property Assistant');
-  assistant.innerHTML = `<header><div><b>Hilltop Property Assistant</b><small>Property guidance and live search</small></div><button type="button" data-chat-close aria-label="Close property assistant">×</button></header><div class="assistant-conversation" role="log" aria-live="polite"><p class="assistant-message">Welcome to Hilltop Properties Zambia! I’m your Hilltop Property Assistant. How can I help you with your next property journey?</p><div class="assistant-actions"><a href="/properties.html?listing=sale">Find a property</a><a href="/properties.html?listing=rent">Find a rental</a><a href="/properties.html?q=land">Buy land</a><a href="/properties.html?listing=investment">Explore investments</a><a href="/sell.html">Sell my property</a><a href="/contact.html?type=viewing">Request a viewing</a><a href="/contact.html">Contact an agent</a></div></div><form class="assistant-form"><label class="sr-only" for="assistant-message">Ask about a property</label><input id="assistant-message" name="message" maxlength="300" placeholder="e.g. 3 bedrooms in Lusaka under K3000000" required/><button type="submit">Search</button></form>`;
+  assistant.setAttribute('role', 'dialog');
+  assistant.setAttribute('aria-labelledby', 'assistant-title');
+  const actions = [
+    ['Find a property', '/properties.html?listing=sale'],
+    ['Find a rental', '/properties.html?listing=rent'],
+    ['Buy land', '/properties.html?q=land'],
+    ['Explore investments', '/properties.html?listing=investment'],
+    ['Sell my property', '/sell.html'],
+    ['Request a viewing', '/contact.html?type=viewing'],
+    ['Contact an agent', '/contact.html'],
+  ];
+  assistant.innerHTML = `<div class="assistant-header"><span class="assistant-header-avatar">${conversationIcon}</span><div class="assistant-heading"><b id="assistant-title">Hilltop Property Assistant</b><small>Your personal property guide</small></div><button type="button" data-chat-close aria-label="Close property assistant">${icon('<path d="M5 5 19 19M19 5 5 19"/>')}</button></div><div class="assistant-conversation" role="log" aria-live="polite" aria-relevant="additions"><div class="assistant-welcome"><span class="assistant-message-avatar">${conversationIcon}</span><p class="assistant-message"><strong>Hello! Welcome to Hilltop.</strong><br/>I'm here to help you find the right property in Zambia. What are you looking for today?</p></div><p class="assistant-section-label">How can we help you?</p><div class="assistant-actions">${actions.map(([label, href], index) => `<a href="${href}"${index === 6 ? ' class="assistant-agent-action"' : ''}>${actionIcons[index]}<span>${label}</span>${index === 6 ? icon('<path d="M5 12h14m-5-5 5 5-5 5"/>') : ''}</a>`).join('')}</div><p class="assistant-suggestion-label">Or try a search</p><div class="assistant-suggestions"><button type="button" data-suggestion="3-bedroom houses in Lusaka">3-bedroom houses in Lusaka</button><button type="button" data-suggestion="Apartments to rent in Roma">Apartments to rent in Roma</button></div></div><div class="assistant-composer"><form class="assistant-form"><label class="sr-only" for="assistant-message">Describe your ideal property</label><input id="assistant-message" name="message" maxlength="300" placeholder="Describe your ideal property..." required/><button type="submit" aria-label="Search properties">${icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>')}</button></form><p>Property guidance by Hilltop Properties Zambia</p></div>`;
 
   const launcher = document.createElement('button');
   launcher.type = 'button';
   launcher.className = 'assistant-launcher';
-  launcher.setAttribute('aria-label', 'Chat: open Hilltop Property Assistant');
+  launcher.setAttribute('aria-label', 'Open Hilltop Property Assistant');
   launcher.setAttribute('aria-expanded', 'false');
-  launcher.title = 'Hilltop Property Assistant';
-  launcher.innerHTML = '<svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L4 20.5l1.3-4.2a8.5 8.5 0 1 1 15.2-4.8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="11.5" r="1" fill="#F7C928"/><circle cx="12" cy="11.5" r="1" fill="#F7C928"/><circle cx="15.5" cy="11.5" r="1" fill="#F7C928"/></svg>';
+  launcher.dataset.tooltip = 'Chat with Hilltop';
+  launcher.title = 'Chat with Hilltop';
+  launcher.innerHTML = conversationIcon;
 
+  const mobile = window.matchMedia('(max-width: 720px)');
+  let previousOverflow = '';
+  let closeTimer: number | undefined;
   launcher.addEventListener('click', () => {
+    if (!assistant.hidden && closeTimer === undefined) { closeAssistant(); return; }
+    if (closeTimer !== undefined) {
+      window.clearTimeout(closeTimer);
+      closeTimer = undefined;
+      assistant.classList.remove('is-closing');
+      assistant.inert = false;
+    }
     assistant.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
-    assistant.querySelector<HTMLInputElement>('input')?.focus();
+    launcher.setAttribute('aria-label', 'Close Hilltop Property Assistant');
+    if (mobile.matches) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      assistant.setAttribute('aria-modal', 'true');
+      assistant.querySelector<HTMLButtonElement>('[data-chat-close]')?.focus();
+    } else assistant.querySelector<HTMLInputElement>('input')?.focus();
   });
   const closeAssistant = () => {
-    assistant.hidden = true;
+    assistant.inert = true;
+    assistant.classList.add('is-closing');
+    closeTimer = window.setTimeout(() => {
+      assistant.hidden = true;
+      assistant.classList.remove('is-closing');
+      assistant.inert = false;
+      closeTimer = undefined;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+    if (assistant.hasAttribute('aria-modal')) document.body.style.overflow = previousOverflow;
+    assistant.removeAttribute('aria-modal');
     launcher.setAttribute('aria-expanded', 'false');
+    launcher.setAttribute('aria-label', 'Open Hilltop Property Assistant');
     launcher.focus();
   };
   assistant.querySelector('[data-chat-close]')?.addEventListener('click', closeAssistant);
@@ -102,6 +152,12 @@ export function installPublicWidgets(): void {
     if (event.key === 'Escape') {
       event.preventDefault();
       closeAssistant();
+    } else if (event.key === 'Tab' && mobile.matches) {
+      const focusable = [...assistant.querySelectorAll<HTMLElement>('a,button,input')];
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
   });
   assistant.querySelector<HTMLFormElement>('form')?.addEventListener('submit', (event) => {
@@ -110,6 +166,9 @@ export function installPublicWidgets(): void {
     if (!input?.value.trim()) return;
     location.href = searchUrl(input.value.trim());
   });
+  assistant.querySelectorAll<HTMLButtonElement>('[data-suggestion]').forEach((button) => button.addEventListener('click', () => {
+    location.href = searchUrl(button.dataset.suggestion ?? '');
+  }));
 
   support.append(assistant, launcher);
   const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER;
@@ -125,7 +184,7 @@ export function installPublicWidgets(): void {
     whatsapp.target = '_blank';
     whatsapp.rel = 'noopener';
     whatsapp.setAttribute('aria-label', 'Chat with Hilltop on WhatsApp');
-    whatsapp.dataset.tooltip = 'Chat with Hilltop on WhatsApp';
+    whatsapp.dataset.tooltip = 'WhatsApp Hilltop';
     whatsapp.innerHTML = '<svg aria-hidden="true" viewBox="0 0 32 32" width="27" height="27" fill="currentColor"><path d="M16 3a12 12 0 0 0-10.3 18.2L4 28l7-1.6A12 12 0 1 0 16 3Zm0 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.1 1 1.1-4-.3-.4A9.7 9.7 0 1 1 16 24.8Zm5.3-7.2c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2-.2.3-.8.9-1 1.1-.2.2-.4.2-.7.1-1.9-.9-3.2-1.7-4.5-3.9-.3-.6.3-.6.9-1.4.1-.2.1-.4 0-.6l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.9 5.2.8.4 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.4-.2-.7-.3Z"/></svg>';
     support.append(whatsapp);
   }

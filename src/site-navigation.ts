@@ -2,18 +2,31 @@ import { initializeAnalytics } from './integrations/analytics';
 import './site-motion';
 import { installCurrencyDisplay } from './currency-display';
 import { installShortlist } from './shortlist';
+import { supabase } from './supabase';
 import '../brand-continuity.css';
+import '../public-luxury.css';
+import '../footer-redesign.css';
 
 installCurrencyDisplay();
 installShortlist();
+
+const footerAccount = document.querySelector<HTMLAnchorElement>('.hilltop-footer [data-account-entry]');
+if (footerAccount && supabase) {
+  const syncFooterAccount = (signedIn: boolean) => {
+    const label = footerAccount.querySelector<HTMLElement>('[data-account-label]');
+    if (label) label.textContent = signedIn ? 'My account' : 'Sign in';
+    footerAccount.href = signedIn ? '/account.html' : '/sign-in.html?returnTo=%2Faccount.html';
+  };
+  void supabase.auth.getSession().then(({ data }) => syncFooterAccount(Boolean(data.session)));
+  supabase.auth.onAuthStateChange((_event, session) => syncFooterAccount(Boolean(session)));
+}
 
 const header = document.querySelector<HTMLElement>('.hilltop-header');
 
 if (header) {
   const menuButton = header.querySelector<HTMLButtonElement>('.menu-button');
   const mobileMenu = header.querySelector<HTMLElement>('#mobile-menu');
-  const desktopBreakpoint = window.matchMedia(document.body.dataset.ui === 'home-redesign' ? '(min-width: 901px)' : '(min-width: 1101px)');
-  const compactHeader = window.matchMedia('(max-width: 720px)');
+  const desktopBreakpoint = window.matchMedia('(min-width: 1360px)');
   const dropdowns = Array.from(header.querySelectorAll<HTMLDetailsElement>('.hilltop-nav-dropdown'));
   // Keep every public route on the shared header pattern. The menu remains in
   // the actions group so mobile reads logo, Saved, then Menu in that order.
@@ -21,15 +34,11 @@ if (header) {
   if (menuButton && mainNav && mobileMenu && document.body.dataset.ui === 'competitive') {
     header.classList.add('hp-navigation-refined');
   }
-  const headerAccount = header.querySelector<HTMLElement>('.hilltop-nav-actions .hilltop-login');
-  const syncHeaderAccount = () => {
-    if (!headerAccount || document.body.dataset.ui !== 'competitive') return;
-    headerAccount.hidden = compactHeader.matches;
-    if (compactHeader.matches) headerAccount.style.setProperty('display', 'none', 'important');
-    else headerAccount.style.removeProperty('display');
-  };
-  syncHeaderAccount();
-  compactHeader.addEventListener('change', syncHeaderAccount);
+
+  const syncScrolledState = () => header.classList.toggle('is-scrolled', window.scrollY > 48);
+  syncScrolledState();
+  window.addEventListener('scroll', syncScrolledState, { passive: true });
+  window.addEventListener('pageshow', syncScrolledState);
 
   function closeDropdowns(exception?: HTMLDetailsElement): void {
     dropdowns.forEach(dropdown => {
@@ -149,11 +158,56 @@ if (header) {
   }
 
   updateActiveNavigation();
-  const syncScrollState = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
-  syncScrollState();
-  window.addEventListener('scroll', syncScrollState, { passive: true });
   window.addEventListener('popstate', updateActiveNavigation);
   window.addEventListener('hilltop:navigation-change', updateActiveNavigation);
+}
+
+const heroSlideshow = document.querySelector<HTMLElement>('[data-hero-slideshow]');
+if (heroSlideshow) {
+  const slides = Array.from(heroSlideshow.querySelectorAll<HTMLElement>('.hero-slide'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0;
+  let timer: number | undefined;
+  const loadSlide = (index: number) => {
+    const slide = slides[index];
+    const image = slide?.querySelector<HTMLImageElement>('img');
+    if (!image) return;
+    slide.querySelectorAll<HTMLSourceElement>('source[data-hero-srcset]').forEach(source => {
+      source.srcset = source.dataset.heroSrcset || '';
+      delete source.dataset.heroSrcset;
+    });
+    if (image.dataset.heroSrc) {
+      image.src = image.dataset.heroSrc;
+      delete image.dataset.heroSrc;
+    }
+  };
+  const schedule = () => {
+    window.clearTimeout(timer);
+    if (document.hidden || reducedMotion.matches || slides.length < 2 || document.querySelector('.ht-hero.has-hero-cinematic')) return;
+    timer = window.setTimeout(() => {
+      const next = (active + 1) % slides.length;
+      loadSlide(next);
+      const image = slides[next].querySelector<HTMLImageElement>('img');
+      const show = () => {
+        if (!image?.naturalWidth || document.hidden) { schedule(); return; }
+        slides[active].classList.remove('is-active');
+        slides[next].classList.add('is-active');
+        active = next;
+        loadSlide((active + 1) % slides.length);
+        schedule();
+      };
+      if (image?.complete) show();
+      else {
+        image?.addEventListener('load', show, { once: true });
+        image?.addEventListener('error', schedule, { once: true });
+      }
+    }, 6000);
+  };
+  window.setTimeout(() => { if (!document.querySelector('.ht-hero.has-hero-cinematic')) loadSlide(1); schedule(); }, 200);
+  document.addEventListener('visibilitychange', schedule);
+  window.addEventListener('hilltop:hero-media-change', schedule);
+  reducedMotion.addEventListener('change', schedule);
+  window.addEventListener('pagehide', () => window.clearTimeout(timer));
 }
 
 initializeAnalytics();

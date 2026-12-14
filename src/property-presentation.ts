@@ -3,6 +3,8 @@ import { safeText } from './validation';
 import { resolvePropertyImage } from './services/property-media';
 import { explicitPriceCurrency, freshExchangeRate, formatDisplayedPrice, type DisplayCurrency } from './currency-presentation';
 import { siteConfig } from './site-config';
+import { resolveAgentPhoto } from './services/agent-photo';
+import '../property-card-redesign.css';
 
 export interface PropertyFact { label: string; value: string }
 
@@ -92,6 +94,15 @@ export async function hydratePropertyImages(root:ParentNode):Promise<void>{
   const generation = (imageGenerations.get(root) ?? 0) + 1;
   imageGenerations.set(root, generation);
   const elements=Array.from(root.querySelectorAll<HTMLImageElement>('img[data-storage-path]'));
+  const agentImages=Array.from(root.querySelectorAll<HTMLImageElement>('img[data-agent-photo]'));
+  agentImages.forEach(element=>element.addEventListener('error',()=>{
+    element.hidden=true;
+    if(element.nextElementSibling instanceof HTMLElement)element.nextElementSibling.hidden=false;
+  },{once:true}));
+  void Promise.all(agentImages.map(async element=>{
+    try { element.src=await resolveAgentPhoto(element.dataset.agentPhoto || ''); }
+    catch { element.hidden=true; if(element.nextElementSibling instanceof HTMLElement)element.nextElementSibling.hidden=false; }
+  }));
   elements.forEach(bindPropertyImageLoadingState);
   const firstVisibleImage = elements[0];
   if (firstVisibleImage) {
@@ -189,13 +200,14 @@ export function propertyFacts(property: Property): PropertyFact[] {
   const floor = { label: 'Floor area', value: number(property.floor_size, ' m²') };
   const bedrooms = { label: 'Bedrooms', value: number(property.bedrooms) };
   const bathrooms = { label: 'Bathrooms', value: number(property.bathrooms) };
+  const parking = { label: 'Parking', value: number(property.parking_spaces ?? null) };
   const washrooms = { label: 'Washrooms', value: number(property.bathrooms) };
   const category = property.property_type?.slug;
   const available = (facts: Array<{ label: string; value: string | null }>) =>
     facts.filter((fact): fact is PropertyFact => fact.value !== null);
   if (['plot', 'farm', 'estate', 'land'].includes(category || '')) return available([land]);
   if (['office', 'retail', 'commercial', 'warehouse'].includes(category || '')) return available([floor, washrooms, land]);
-  return available([bedrooms, bathrooms, floor, land]);
+  return available([bedrooms, bathrooms, floor, land, parking]);
 }
 
 export function verificationBadge(level: VerificationLevel | undefined, status: Property['verification_status']): {
@@ -240,7 +252,15 @@ function referenceFactIcon(label: string): string {
   return `<svg class="hp-reference-fact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
-export function renderPropertyCard(property: Property, preview = false, homepage = false, featured = false, collection = false): string {
+function publicTelephone(number: string): string | null {
+  const compact = number.replace(/[\s().-]/g, '');
+  if (/^0\d{9}$/.test(compact)) return `+260${compact.slice(1)}`;
+  if (/^260\d{9}$/.test(compact)) return `+${compact}`;
+  if (/^\+\d{8,15}$/.test(compact)) return compact;
+  return null;
+}
+
+export function renderPropertyCard(property: Property, preview = false, homepage = false, featured = false, collection = false, priorityImage = false): string {
   const image = primaryImage(property);
   const href = `/property/${safeText(property.slug)}${preview ? '?preview=demo' : ''}`;
   const label = property.listing_type === 'sale'
@@ -256,18 +276,27 @@ export function renderPropertyCard(property: Property, preview = false, homepage
   const homepageFacts = allFacts.filter(fact => fact.value !== 'Not provided').slice(0, 3);
   const facts = collection ? homepageFacts.filter(fact => fact.label !== 'Type') : homepageFacts.length ? homepageFacts : allFacts.slice(0, 2);
   const cardClass = (homepage ? 'property-card homepage-listing-card' : 'property-card') + (featured ? ' hp-featured-compact' : !homepage && collection ? ' hp-catalogue-compact' : '');
-  const agentName = property.agent?.name?.trim();
+  const publicAgent = property.agent?.public_card_visible === false ? null : property.agent;
+  const agentName = publicAgent?.name?.trim();
   const agentInitials = agentName ? agentName.split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase() : '';
-  const agentMarkup = agentName
-    ? `<div class="hp-reference-agent"><span class="hp-reference-avatar" aria-hidden="true">${safeText(agentInitials)}</span><span class="hp-reference-agent-text"><small>Listing agent</small><strong>${safeText(agentName)}</strong></span></div>`
-    : '<div class="hp-reference-agent"><span class="hp-reference-agent-text"><small>Enquiries</small><strong>Hilltop Properties</strong></span></div>';
+  const avatarPath = publicAgent?.photo_path;
+  const avatar = avatarPath
+    ? `<span class="hp-reference-avatar"><img data-agent-photo="${safeText(avatarPath)}" alt="" width="44" height="44" loading="lazy"/><span hidden>${safeText(agentInitials)}</span></span>`
+    : `<span class="hp-reference-avatar" aria-hidden="true">${safeText(agentName ? agentInitials : 'HP')}</span>`;
+  const telephone = publicAgent?.phone ? publicTelephone(publicAgent.phone) : null;
+  const contact = telephone
+    ? `tel:${telephone}`
+    : publicAgent?.email?.trim()
+      ? `mailto:${encodeURIComponent(publicAgent.email)}?subject=${encodeURIComponent(`Enquiry about ${property.title}`)}`
+      : `/contact.html?property=${encodeURIComponent(property.slug)}`;
+  const agentMarkup = `<div class="hp-reference-agent">${avatar}<span class="hp-reference-agent-text"><strong>${safeText(agentName || 'Hilltop Properties')}</strong><small>${safeText(agentName ? publicAgent?.title?.trim() || 'Property agent' : 'Property enquiries')}</small></span><a class="hp-agent-contact" href="${safeText(contact)}" aria-label="Contact ${safeText(agentName || 'Hilltop Properties')} about ${safeText(property.title)}">Contact</a></div>`;
   const propertyTypeMarkup = property.property_type?.name
     ? `<span class="hp-reference-type">${safeText(property.property_type.name)}</span>`
     : '';
   const displayTitle = presentationTitle(property);
   const localImageSource = image?.storage_path.startsWith('/assets/') ? ` src="${safeText(image.storage_path)}"` : '';
   const imageMarkup = image
-    ? `<a href="${href}" aria-label="View ${safeText(displayTitle)}"><img data-storage-path="${safeText(image.storage_path)}"${localImageSource} alt="${safeText(image.alt_text || displayTitle)}" width="720" height="540" loading="${homepage ? 'eager' : 'lazy'}" decoding="async"${featured ? ' fetchpriority="high"' : ''} />${localImageSource ? '' : '<span class="property-image-loading" aria-hidden="true">Loading photograph&hellip;</span>'}</a>`
+    ? `<a href="${href}" aria-label="View ${safeText(displayTitle)}"><img data-storage-path="${safeText(image.storage_path)}"${localImageSource} alt="${safeText(image.alt_text || displayTitle)}" width="720" height="480" loading="${homepage && (!featured || priorityImage) ? 'eager' : 'lazy'}" decoding="async"${priorityImage ? ' fetchpriority="high"' : ''} />${localImageSource ? '' : '<span class="property-image-loading" aria-hidden="true">Loading photograph&hellip;</span>'}</a>`
     : propertyImageFallbackMarkup(property.property_type?.name, property.property_type?.slug);
   const factsMarkup = facts
     .map(fact => `<div><dt>${referenceFactIcon(fact.label)}${safeText(fact.label)}</dt><dd>${safeText(fact.value)}</dd></div>`)
@@ -284,16 +313,14 @@ export function renderPropertyCard(property: Property, preview = false, homepage
       ${preview && image ? '<small class="card-image-note">Demonstration image</small>' : ''}
     </div>
     <div class="property-body hp-card-body">
-      ${collection ? `${priceMarkup}
-      ${titleMarkup}` : featured ? `<div class="hp-featured-title-row">${titleMarkup}${priceMarkup}</div>` : `${priceMarkup}
-      ${titleMarkup}`}
+      ${priceMarkup}
+      ${titleMarkup}
       <p class="property-location">${safeText(property.location?.name || 'Location on enquiry')}</p>
-      ${collection ? `${factsMarkup ? `<dl class="ledger">${factsMarkup}</dl>` : `<p class="card-fact-missing">${/(?:acre|hectare|ha|m²|sqm)/i.test(property.title) ? 'Acreage mentioned in title; area to confirm' : ['plot','land','farm','estate'].includes(property.property_type?.slug || '') ? 'Area not provided' : 'Specifications not provided'}</p>`}
-      <div class="hp-reference-bottom">${agentMarkup}</div>` : featured ? `<div class="hp-reference-bottom">${agentMarkup}</div>
-      <dl class="ledger">${factsMarkup}</dl>` : `<dl class="ledger">${factsMarkup}</dl>
-      <div class="hp-reference-bottom">${agentMarkup}</div>`}
+      ${factsMarkup ? `<dl class="ledger">${factsMarkup}</dl>` : ''}
+      <div class="hp-reference-bottom">${agentMarkup}</div>
       <div class="card-actions">
         <a class="property-link" href="${href}">View property</a>
+        ${homepage ? '' : `<button type="button" class="link-button property-compare" data-compare="${safeText(property.slug)}" aria-pressed="false">Compare</button>`}
         <a class="property-enquire-link" href="/contact.html?property=${encodeURIComponent(property.slug)}">Enquire</a>
       </div>
     </div>

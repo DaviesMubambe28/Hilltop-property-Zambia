@@ -30,6 +30,10 @@ const page = document.body.dataset.authPage;
 const params = new URLSearchParams(location.search);
 const returnTo = resolveAuthReturnPath(params.get('returnTo'));
 
+document.querySelectorAll<HTMLElement>('[data-auth-year]').forEach((year) => {
+  year.textContent = String(new Date().getFullYear());
+});
+
 let recoveryState: RecoveryState = 'checking';
 let recoveryUserId: string | null = null;
 let submissionInProgress = false;
