@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { galleryIndex, galleryPositionLabel, propertySlugFromLocation, propertyStructuredData, propertyContactHref } from '../src/property-page';
 import { propertyGalleryLayout, propertyGalleryPreviewCount } from '../src/property-photo-gallery';
+import { publicApproximateCoordinates } from '../src/public-location';
 
 describe('property page routing', () => {
   it('extracts a stable slug from a friendly URL', () => expect(propertySlugFromLocation('/property/foxdale-family-home', '')).toBe('foxdale-family-home'));
@@ -12,7 +13,13 @@ describe('property structured data', () => {
   it('uses only supplied listing facts', () => {
     const data = propertyStructuredData({ title: 'Family Home', description: 'A real listing', reference: 'HT-1', price: 2_000_000, currency: 'ZMW', bedrooms: 3, bathrooms: 2, address: null, latitude: null, longitude: null, images: [], location: { name: 'Lusaka', slug: 'lusaka' } } as never, 'https://example.com/property/family-home', []);
     expect(data).toMatchObject({ '@type': 'RealEstateListing', name: 'Family Home', identifier: 'HT-1' });
-    expect(data).not.toHaveProperty('geo');
+    expect(data.about).not.toHaveProperty('geo');
+  });
+  it('keeps an exact street address and coordinates out of public metadata', () => {
+    const data = propertyStructuredData({ title: 'Family Home', description: 'A real listing', reference: 'HT-2', price: 2_000_000, currency: 'ZMW', bedrooms: 3, bathrooms: 2, address: '12 Private Road', latitude: -15.4167, longitude: 28.2833, images: [], location: { name: 'Lusaka', slug: 'lusaka' } } as never, 'https://example.com/property/family-home', []);
+    expect(JSON.stringify(data)).not.toContain('12 Private Road');
+    expect(data.about.geo).toEqual({ '@type': 'GeoCoordinates', latitude: -15.42, longitude: 28.28 });
+    expect(publicApproximateCoordinates(95, 28)).toBeNull();
   });
 });
 

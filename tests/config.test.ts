@@ -16,6 +16,13 @@ describe('runtime configuration', () => {
     expect(readConfig({ VITE_SUPABASE_URL: 'https://gqeysaqfholtxkkbvemy.supabase.co', VITE_SUPABASE_ANON_KEY: serviceKey })).toBeNull();
     expect(readConfig({ VITE_SUPABASE_URL: 'https://gqeysaqfholtxkkbvemy.supabase.co', VITE_SUPABASE_ANON_KEY: 'sb_secret_do-not-use' })).toBeNull();
   });
+  it('accepts an explicitly configured isolated staging project only with its own public key', () => {
+    const stagingRef = 'abcdefghijklmnopqrst';
+    const stagingKey = `e30.${btoa(JSON.stringify({ role: 'anon', ref: stagingRef })).replace(/=/g, '')}.signature`;
+    const staging = { VITE_SUPABASE_URL: `https://${stagingRef}.supabase.co`, VITE_SUPABASE_PROJECT_REF: stagingRef, VITE_SUPABASE_ANON_KEY: stagingKey };
+    expect(readConfig(staging)).toMatchObject(staging);
+    expect(readConfig({ ...staging, VITE_SUPABASE_ANON_KEY: publicKey })).toBeNull();
+  });
   it('accepts only the designated synthetic test endpoint and public test key', () => {
     const synthetic = {
       VITE_SUPABASE_URL: 'https://hilltop-test.invalid',
