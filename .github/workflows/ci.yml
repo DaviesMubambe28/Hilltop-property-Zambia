@@ -15,6 +15,11 @@ jobs:
       - run: npm ci
       - run: npm run ci
       - run: npx playwright install --with-deps chromium
+      - name: Select Chrome for real MP4 playback checks
+        run: |
+          chrome="$(command -v google-chrome)"
+          test -n "$chrome" && test -x "$chrome"
+          echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$chrome" >> "$GITHUB_ENV"
       - run: npm run test:e2e
       - name: Validate complete SEO release against public inventory
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
